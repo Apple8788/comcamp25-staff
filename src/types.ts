@@ -7,7 +7,7 @@ export type RoleKey =
   | 'TA'
   | 'สถานที่'
 
-export type BadgeDesignId = 'basic' | 'rich' | 'altticket' | 'cleanbold'
+export type BadgeDesignId = 'basic' | 'rich' | 'altticket' | 'cleanbold' | 'nightpass'
 
 export interface StaffRecord {
   id: string

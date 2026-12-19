@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   AlertCircle,
+  ArrowDown,
   Check,
   CheckCircle2,
   Copy,
@@ -12,7 +13,6 @@ import {
   LockOpen,
   Maximize2,
   MessageCircleWarning,
-  Phone,
   RefreshCw,
   Save,
   Search,
@@ -33,19 +33,53 @@ import {
 } from './lib/sheetApi'
 import type { BadgeDesignId, SheetState, StaffRecord } from './types'
 
-const BADGE_DESIGNS: { id: BadgeDesignId; label: string; desc: string }[] = [
-  { id: 'basic', label: 'แบบที่ 1 • Basic', desc: 'แถบสีด้านบนเรียบง่าย' },
-  { id: 'rich', label: 'แบบที่ 2 • Rich', desc: 'หัวเฉียง + ลายน้ำ 25 + บาร์โค้ด' },
-  { id: 'altticket', label: 'แบบที่ 3 • Alt Ticket', desc: 'สันสีแนวตั้ง + รอยปรุตั๋ว' },
-  { id: 'cleanbold', label: 'แบบที่ 4 • Clean Bold', desc: 'กรอบสี 4 ด้าน + ถาด QR' },
+const BADGE_DESIGNS: { id: BadgeDesignId; label: string; shortLabel: string; desc: string }[] = [
+  { id: 'basic', label: 'แบบที่ 1 • Basic', shortLabel: '#1', desc: 'แถบสีด้านบนเรียบง่าย' },
+  { id: 'rich', label: 'แบบที่ 2 • Rich', shortLabel: '#2', desc: 'หัวเฉียง + ลายน้ำ 25 + บาร์โค้ด' },
+  { id: 'altticket', label: 'แบบที่ 3 • Alt Ticket', shortLabel: '#3', desc: 'สันสีแนวตั้ง + รอยปรุตั๋ว' },
+  { id: 'cleanbold', label: 'แบบที่ 4 • Clean Bold', shortLabel: '#4', desc: 'กรอบสี 4 ด้าน + ถาด QR' },
+  { id: 'nightpass', label: 'แบบที่ 5 • Night Pass', shortLabel: '#5', desc: 'ธีมดาร์กเทค • กริด + แท่นสแกน QR ขาว' },
 ]
 
 const CONTACTS = [
-  { label: 'Facebook : Comcamp', value: 'Comcamp', href: 'https://www.facebook.com/search/top?q=Comcamp' },
-  { label: 'Facebook : CSMJU COMCLUB', value: 'CSMJU COMCLUB', href: 'https://www.facebook.com/search/top?q=CSMJU%20COMCLUB' },
-  { label: 'พี่พูล', value: '080-993-8212', href: 'tel:0809938212' },
-  { label: 'พี่แอม', value: '063-784-4515', href: 'tel:0637844515' },
-]
+  {
+    id: 'fb',
+    label: 'Facebook',
+    sub: 'ทักแชทแจ้งแก้ไขทาง Facebook',
+    value: 'เปิดโปรไฟล์ Facebook',
+    href: 'https://www.facebook.com/profile.php?id=61592208560310',
+    accent: 'border-blue-200 bg-blue-50/70 hover:bg-blue-50 text-blue-700',
+  },
+  {
+    id: 'ig',
+    label: 'Instagram DM',
+    sub: 'ไดเร็กไอจี @photo.applxvisett',
+    value: '@photo.applxvisett',
+    href: 'https://www.instagram.com/photo.applxvisett/',
+    accent: 'border-pink-200 bg-gradient-to-r from-pink-50/80 to-purple-50/80 hover:from-pink-50 hover:to-purple-50 text-pink-700',
+  },
+] as const
+
+function BrandIcon({ id }: { id: 'fb' | 'ig' }) {
+  if (id === 'fb') {
+    return (
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1877F2] text-white shadow-xs">
+        <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden="true">
+          <path d="M13.5 22v-8.2h2.75l.41-3.2H13.5V8.55c0-.93.26-1.56 1.59-1.56h1.7V4.12c-.3-.04-1.3-.12-2.47-.12-2.45 0-4.12 1.5-4.12 4.24v2.36H7.44v3.2h2.76V22h3.3z" />
+        </svg>
+      </span>
+    )
+  }
+  return (
+    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-[#F58529] via-[#DD2A7B] to-[#8134AF] text-white shadow-xs">
+      <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
+        <circle cx="12" cy="12" r="4.2" />
+        <circle cx="17.5" cy="6.5" r="1" className="fill-current stroke-none" />
+      </svg>
+    </span>
+  )
+}
 
 const SOURCE_SHEET_URL =
   'https://docs.google.com/spreadsheets/d/1yIXWLoIy_5EwNcF-A3NyvSzFnGt34wZkm17lZfsQBVU/edit?gid=0#gid=0'
@@ -290,29 +324,30 @@ export function App() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       {/* Top Navbar */}
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/92 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-3.5 py-2.5 sm:gap-3 sm:px-6 sm:py-3">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <img
               src="/assets/logo-black.png"
               alt="COMCAMP 25TH"
-              className="h-7 w-auto object-contain sm:h-8"
+              className="h-6 w-auto shrink-0 object-contain sm:h-8"
             />
             <div className="hidden h-6 w-px bg-slate-200 sm:block" />
-            <div className="leading-tight">
-              <div className="font-thai text-sm font-bold text-slate-900 sm:text-base">
-                ระบบใส่ชื่อเล่นป้ายสตาฟ
+            <div className="min-w-0 leading-tight">
+              <div className="font-thai whitespace-nowrap text-xs font-bold text-slate-900 sm:text-base">
+                <span className="sm:hidden">ชื่อเล่นป้ายสตาฟ</span>
+                <span className="hidden sm:inline">ระบบใส่ชื่อเล่นป้ายสตาฟ</span>
               </div>
-              <div className="text-[11px] text-slate-500">
-                ขนาด A6 (1/4 A4) • ฟอนต์ตรงไฟล์ Photoshop ทั้ง 4 แบบ
+              <div className="hidden truncate text-[11px] text-slate-500 sm:block">
+                ขนาด A6 (1/4 A4) • ฟอนต์ตรงไฟล์ Photoshop • 5 ดีไซน์
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {/* Sync Status Pill */}
             <div
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-1 text-[11px] font-medium sm:px-2.5 sm:text-xs ${
                 sheetState?.source === 'sheets'
                   ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                   : 'border-amber-200 bg-amber-50 text-amber-700'
@@ -332,7 +367,7 @@ export function App() {
                 {sheetState?.source === 'sheets' ? 'เชื่อมต่อ Google Sheets' : 'โหมดทดสอบในเครื่อง'}
               </span>
               <span className="sm:hidden">
-                {sheetState?.source === 'sheets' ? 'Sheets' : 'Local'}
+                {sheetState?.source === 'sheets' ? 'ซิงค์' : 'Local'}
               </span>
             </div>
 
@@ -340,19 +375,21 @@ export function App() {
               type="button"
               onClick={loadData}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 transition hover:bg-slate-50 active:scale-95 disabled:opacity-50 sm:h-auto sm:w-auto sm:gap-1.5 sm:px-2.5 sm:py-1.5"
               title="รีเฟรชรายชื่อจากฐานข้อมูล"
+              aria-label="รีเฟรชรายชื่อ"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`h-4 w-4 sm:h-3.5 sm:w-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span className="hidden md:inline">รีเฟรช</span>
             </button>
 
             <button
               type="button"
               onClick={() => setContactOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-2.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 active:scale-95 sm:h-auto sm:py-1.5"
+              aria-label="ติดต่อแอดมิน"
             >
-              <MessageCircleWarning className="h-3.5 w-3.5" />
+              <MessageCircleWarning className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
               <span className="hidden sm:inline">ติดต่อแอดมิน</span>
             </button>
 
@@ -363,9 +400,10 @@ export function App() {
                 setAdminFeedback(null)
                 setScriptUrlInput(getAppsScriptUrl())
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 transition hover:bg-slate-50 active:scale-95 sm:h-auto sm:w-auto sm:gap-1.5 sm:px-2.5 sm:py-1.5"
+              aria-label="เมนูแอดมิน"
             >
-              <Settings2 className="h-3.5 w-3.5" />
+              <Settings2 className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
               <span className="hidden md:inline">แอดมิน</span>
             </button>
           </div>
@@ -373,7 +411,7 @@ export function App() {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 sm:py-6">
+      <main className="mx-auto max-w-[1440px] px-3.5 py-4 pb-24 sm:px-6 sm:py-6 lg:pb-8">
         {/* Sync Error Alert */}
         {syncError && (
           <div className="mb-4 flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
@@ -441,7 +479,7 @@ export function App() {
                       key={r.key}
                       type="button"
                       onClick={() => handleSelectRole(r.key)}
-                      className={`group flex items-center justify-between rounded-xl border px-3 py-2.5 text-left transition ${
+                      className={`group flex min-h-[46px] items-center justify-between rounded-xl border px-3 py-2.5 text-left transition active:scale-[0.98] ${
                         active
                           ? 'border-slate-900 bg-slate-900 text-white shadow-sm'
                           : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50'
@@ -499,7 +537,7 @@ export function App() {
                         key={yr}
                         type="button"
                         onClick={() => handleSelectYear(yr)}
-                        className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition ${
+                        className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition active:scale-[0.98] ${
                           active
                             ? 'border-slate-900 bg-slate-900 text-white shadow-sm'
                             : isUnusualYear
@@ -552,7 +590,7 @@ export function App() {
                       value={nameSearch}
                       onChange={(e) => setNameSearch(e.target.value)}
                       placeholder="ค้นหาชื่อ-นามสกุล หรือรหัสนักศึกษา..."
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-400 focus:bg-white"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-base text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-400 focus:bg-white sm:py-2 sm:text-sm"
                     />
                   </div>
 
@@ -716,7 +754,7 @@ export function App() {
                       className="w-full rounded-xl border-2 border-slate-200 bg-white px-3.5 py-2.5 text-lg font-bold text-slate-900 outline-none transition placeholder:font-normal placeholder:text-slate-300 focus:border-slate-900 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
                     />
                     <p className="mt-1 text-[11px] text-slate-500">
-                      ตัวอย่างป้ายทั้ง 4 แบบทางขวาจะอัปเดตทันทีตามที่พิมพ์ • กลับมาแก้ใหม่ได้ตลอดจนกว่าแอดมินจะปิดระบบ
+                      ตัวอย่างป้ายทั้ง 5 แบบจะอัปเดตทันทีตามที่พิมพ์ • กลับมาแก้ใหม่ได้ตลอดจนกว่าแอดมินจะปิดระบบ
                     </p>
                   </div>
 
@@ -724,7 +762,7 @@ export function App() {
                   <button
                     type="submit"
                     disabled={!isSystemOpen || saving || !nicknameDraft.trim()}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-300"
+                    className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-slate-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-300"
                   >
                     {saving ? (
                       <>
@@ -773,21 +811,21 @@ export function App() {
               <button
                 type="button"
                 onClick={() => setContactOpen(true)}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
+                className="mt-4 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 active:scale-[0.99]"
               >
-                <MessageCircleWarning className="h-4 w-4" />
-                ชื่อจริง ชั้นปี หรือข้อมูลบนป้ายไม่ถูกต้อง? ติดต่อแอดมิน
+                <MessageCircleWarning className="h-4 w-4 shrink-0" />
+                <span className="whitespace-nowrap">ข้อมูลบนป้ายไม่ถูกต้อง? ติดต่อแอดมิน</span>
               </button>
             </form>
           </section>
 
-          {/* RIGHT: All 4 Live Photoshop-Matched Badge Designs */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+          {/* RIGHT: All 5 Live Photoshop-Matched Badge Designs */}
+          <section id="badge-preview-section" className="scroll-mt-20 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs sm:p-5">
             {/* Preview Toolbar */}
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+            <div className="mb-4 flex flex-col gap-3 border-b border-slate-100 pb-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
               <div>
-                <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-                  ตัวอย่างป้ายสตาฟทั้ง 4 แบบ
+                <h2 className="flex flex-wrap items-center gap-2 text-sm font-bold text-slate-900 sm:text-base">
+                  ตัวอย่างป้ายสตาฟทั้ง 5 แบบ
                   <span
                     className="rounded-full px-2 py-0.5 text-[11px] font-bold"
                     style={{
@@ -801,17 +839,17 @@ export function App() {
                 <p className="mt-0.5 text-xs text-slate-500">
                   {selectedStaff ? (
                     <span className="inline-flex items-center gap-1 text-slate-700">
-                      <UserCheck className="h-3.5 w-3.5 text-emerald-600" />
+                      <UserCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
                       {selectedStaff.fullName} (ปี {selectedStaff.year})
                     </span>
                   ) : (
-                    'แสดงตัวอย่างตามฝ่ายที่เลือก • ฟอนต์ตรงไฟล์ Photoshop: IBM Plex Sans Thai, Chakra Petch, Consolas'
+                    'แสดงตามฝ่ายที่เลือก • ฟอนต์ตรงไฟล์ Photoshop: IBM Plex Sans Thai, Chakra Petch, Consolas'
                   )}
                 </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 select-none">
+                <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 select-none">
                   <input
                     type="checkbox"
                     checked={showPunchGuide}
@@ -821,32 +859,32 @@ export function App() {
                   รูเจาะสายคล้อง
                 </label>
 
-                <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
+                <div className="no-scrollbar flex max-w-full overflow-x-auto rounded-lg border border-slate-200 bg-slate-100 p-0.5">
                   <button
                     type="button"
                     onClick={() => setViewMode('grid')}
-                    className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition ${
+                    className={`inline-flex shrink-0 items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold transition sm:py-1 ${
                       viewMode === 'grid'
                         ? 'bg-white text-slate-900 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
                     <Grid2x2 className="h-3.5 w-3.5" />
-                    ทั้ง 4 แบบ
+                    ทั้ง 5 แบบ
                   </button>
-                  {BADGE_DESIGNS.map((d, idx) => (
+                  {BADGE_DESIGNS.map((d) => (
                     <button
                       key={d.id}
                       type="button"
                       onClick={() => setViewMode(d.id)}
-                      className={`rounded-md px-2 py-1 text-xs font-semibold transition ${
+                      className={`shrink-0 rounded-md px-2.5 py-1.5 text-xs font-semibold transition sm:px-2 sm:py-1 ${
                         viewMode === d.id
                           ? 'bg-white text-slate-900 shadow-xs'
                           : 'text-slate-600 hover:text-slate-900'
                       }`}
                       title={d.label}
                     >
-                      #{idx + 1}
+                      {d.shortLabel}
                     </button>
                   ))}
                 </div>
@@ -856,17 +894,31 @@ export function App() {
             {/* Badge Display */}
             {viewMode === 'grid' ? (
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                {BADGE_DESIGNS.map((d) => (
-                  <div key={d.id} className="group flex flex-col">
-                    <div className="mb-2 flex items-center justify-between px-0.5">
-                      <div>
-                        <div className="text-xs font-bold text-slate-900">{d.label}</div>
-                        <div className="text-[11px] text-slate-500">{d.desc}</div>
+                {BADGE_DESIGNS.map((d, idx) => (
+                  <div
+                    key={d.id}
+                    className={`group flex flex-col ${
+                      idx === BADGE_DESIGNS.length - 1
+                        ? 'sm:col-span-2 sm:mx-auto sm:w-[calc(50%-0.625rem)]'
+                        : ''
+                    }`}
+                  >
+                    <div className="mb-2 flex items-center justify-between gap-2 px-0.5">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                          <span className="truncate">{d.label}</span>
+                          {d.id === 'nightpass' && (
+                            <span className="shrink-0 rounded-full bg-slate-900 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                              ใหม่
+                            </span>
+                          )}
+                        </div>
+                        <div className="truncate text-[11px] text-slate-500">{d.desc}</div>
                       </div>
                       <button
                         type="button"
                         onClick={() => setViewMode(d.id)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-600 transition hover:border-slate-300 hover:text-slate-900"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 transition hover:border-slate-300 hover:text-slate-900"
                       >
                         <Maximize2 className="h-3 w-3" />
                         ซูมดู
@@ -891,13 +943,13 @@ export function App() {
               </div>
             ) : (
               <div className="flex flex-col items-center">
-                <div className="mb-3 flex w-full max-w-[540px] items-center justify-between">
+                <div className="mb-3 flex w-full max-w-[540px] flex-wrap items-center justify-between gap-2">
                   <div>
                     <div className="text-sm font-bold text-slate-900">
                       {BADGE_DESIGNS.find((d) => d.id === viewMode)?.label}
                     </div>
                     <div className="text-xs text-slate-500">
-                      {BADGE_DESIGNS.find((d) => d.id === viewMode)?.desc} • สัดส่วน 1240×1754 px (A6 @ 300 ppi)
+                      {BADGE_DESIGNS.find((d) => d.id === viewMode)?.desc} • 1240×1754 px (A6)
                     </div>
                   </div>
                   <button
@@ -906,7 +958,7 @@ export function App() {
                     className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                   >
                     <Grid2x2 className="h-3.5 w-3.5" />
-                    กลับดูครบ 4 แบบ
+                    กลับดูครบ 5 แบบ
                   </button>
                 </div>
                 <div className="w-full max-w-[540px]">
@@ -943,16 +995,28 @@ export function App() {
         </footer>
       </main>
 
-      {/* Contact Admin Modal */}
+      {/* Floating Mobile Quick-Jump Pill */}
+      {selectedStaff && (
+        <a
+          href="#badge-preview-section"
+          className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-slate-900 px-4 py-2.5 text-xs font-bold text-white shadow-lg ring-1 ring-white/15 transition active:scale-95 lg:hidden"
+        >
+          <span>ดูตัวอย่างป้ายทั้ง 5 แบบ</span>
+          <ArrowDown className="h-3.5 w-3.5" />
+        </a>
+      )}
+
+      {/* Contact Admin Modal (Bottom sheet on mobile) */}
       {contactOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-xs sm:items-center sm:p-4"
           onClick={() => setContactOpen(false)}
         >
           <div
-            className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6"
+            className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-slate-200 bg-white p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-2xl sm:p-6"
             onClick={(e) => e.stopPropagation()}
           >
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-200 sm:hidden" />
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
                 <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
@@ -960,37 +1024,39 @@ export function App() {
                   ติดต่อแอดมินเพื่อแจ้งแก้ไขข้อมูล
                 </h3>
                 <p className="mt-0.5 text-xs text-slate-500">
-                  หากชื่อจริง ชั้นปี ฝ่าย หรือข้อมูลบนป้ายไม่ถูกต้อง สามารถคัดลอกข้อความด้านล่างส่งให้แอดมินได้ทันที
+                  คัดลอกข้อความด้านล่าง แล้วทักแชท Facebook หรือไดเร็ก IG แจ้งแอดมินได้เลย
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setContactOpen(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                 aria-label="ปิดหน้าต่าง"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {CONTACTS.map((c) => (
                 <a
-                  key={c.label}
+                  key={c.id}
                   href={c.href}
-                  target={c.href.startsWith('http') ? '_blank' : undefined}
+                  target="_blank"
                   rel="noreferrer"
-                  className="flex items-center justify-between rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm transition hover:border-slate-300 hover:bg-slate-50"
+                  className={`flex min-h-[58px] items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 transition active:scale-[0.99] ${c.accent}`}
                 >
-                  <div className="flex items-center gap-2.5">
-                    {c.href.startsWith('tel:') ? (
-                      <Phone className="h-4 w-4 text-emerald-600" />
-                    ) : (
-                      <ExternalLink className="h-4 w-4 text-blue-600" />
-                    )}
-                    <span className="font-semibold text-slate-900">{c.label}</span>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <BrandIcon id={c.id} />
+                    <div className="min-w-0">
+                      <div className="text-sm font-bold text-slate-900">{c.label}</div>
+                      <div className="truncate text-xs text-slate-600">{c.sub}</div>
+                    </div>
                   </div>
-                  <span className="text-xs font-medium text-slate-600">{c.value}</span>
+                  <div className="flex shrink-0 items-center gap-1 text-xs font-semibold">
+                    <span className="hidden sm:inline">{c.value}</span>
+                    <ExternalLink className="h-4 w-4" />
+                  </div>
                 </a>
               ))}
             </div>
@@ -1001,7 +1067,7 @@ export function App() {
                 <button
                   type="button"
                   onClick={handleCopyReport}
-                  className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white hover:bg-slate-800"
+                  className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-slate-900 px-3 py-1 text-xs font-semibold text-white hover:bg-slate-800 active:scale-95"
                 >
                   {copiedReport ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
                   {copiedReport ? 'คัดลอกแล้ว!' : 'คัดลอกข้อความ'}
@@ -1018,16 +1084,17 @@ export function App() {
         </div>
       )}
 
-      {/* Admin Settings Modal */}
+      {/* Admin Settings Modal (Bottom sheet on mobile) */}
       {adminOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-xs sm:items-center sm:p-4"
           onClick={() => setAdminOpen(false)}
         >
           <div
-            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6"
+            className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl border border-slate-200 bg-white p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-2xl sm:p-6"
             onClick={(e) => e.stopPropagation()}
           >
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-200 sm:hidden" />
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
                 <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
@@ -1109,7 +1176,7 @@ export function App() {
                   value={adminPin}
                   onChange={(e) => setAdminPin(e.target.value)}
                   placeholder="รหัสผ่านแอดมิน (ค่าเริ่มต้น: comcamp25)"
-                  className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-slate-900"
+                  className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-base outline-none focus:border-slate-900 sm:text-sm"
                 />
                 {isSystemOpen ? (
                   <button
