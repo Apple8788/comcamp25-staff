@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { getRoleMeta } from '../data/roles'
 import type { BadgeDesignId } from '../types'
 import { RoleEmblem } from './RoleEmblem'
@@ -10,6 +10,9 @@ export interface BadgePreviewProps {
   year: string
   nickname: string
   showPunchGuide?: boolean
+  flat?: boolean
+  fixedScale?: number
+  canvasRef?: RefObject<HTMLDivElement | null>
 }
 
 // Deterministic crisp decorative barcode bars (matches Photoshop stub feel)
@@ -108,22 +111,28 @@ export function BadgePreview({
   year,
   nickname,
   showPunchGuide = true,
+  flat = false,
+  fixedScale,
+  canvasRef,
 }: BadgePreviewProps) {
   const wrapRef = useRef<HTMLDivElement>(null)
-  const [scale, setScale] = useState(0.32)
+  const [measuredScale, setMeasuredScale] = useState(0.32)
 
   useEffect(() => {
+    if (typeof fixedScale === 'number') return
     const el = wrapRef.current
     if (!el) return
     const update = () => {
       const w = el.clientWidth
-      if (w > 0) setScale(w / 1240)
+      if (w > 0) setMeasuredScale(w / 1240)
     }
     update()
     const ro = new ResizeObserver(update)
     ro.observe(el)
     return () => ro.disconnect()
-  }, [])
+  }, [fixedScale])
+
+  const scale = typeof fixedScale === 'number' ? fixedScale : measuredScale
 
   const meta = getRoleMeta(role)
   const displayNick = nickname.trim() || 'ชื่อเล่น'
@@ -143,16 +152,25 @@ export function BadgePreview({
   return (
     <div
       ref={wrapRef}
-      className="relative w-full overflow-hidden rounded-lg bg-white shadow-[0_10px_30px_rgba(15,23,42,0.10)] ring-1 ring-slate-200/80"
-      style={{ aspectRatio: '1240 / 1754' }}
+      className={
+        flat
+          ? 'relative overflow-hidden bg-white'
+          : 'relative w-full overflow-hidden rounded-lg bg-white shadow-[0_10px_30px_rgba(15,23,42,0.10)] ring-1 ring-slate-200/80'
+      }
+      style={
+        flat && typeof fixedScale === 'number'
+          ? { width: 1240 * fixedScale, height: 1754 * fixedScale }
+          : { aspectRatio: '1240 / 1754' }
+      }
     >
       {/* Fixed 1240x1754 internal coordinate canvas (exact 1/4 A4 @ 300 ppi Photoshop parity) */}
       <div
+        ref={canvasRef}
         className="origin-top-left select-none"
         style={{
           width: 1240,
           height: 1754,
-          transform: `scale(${scale})`,
+          transform: scale === 1 ? 'none' : `scale(${scale})`,
           background:
             design === 'nightpass'
               ? '#0B0F17'
