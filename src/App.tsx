@@ -45,6 +45,7 @@ const BADGE_DESIGNS: { id: BadgeDesignId; label: string; shortLabel: string; des
   { id: 'altticket', label: 'แบบที่ 3 Alt Ticket', shortLabel: '#3', desc: 'สันสีแนวตั้ง รอยปรุตั๋ว' },
   { id: 'cleanbold', label: 'แบบที่ 4 Clean Bold', shortLabel: '#4', desc: 'กรอบสี 4 ด้าน ถาด QR' },
   { id: 'nightpass', label: 'แบบที่ 5 Dark', shortLabel: '#5', desc: 'พื้นเข้ม เรียบ คมชัด' },
+  { id: 'swissgrid', label: 'แบบที่ 6 Swiss Grid', shortLabel: '#6', desc: 'กริดกระดาษอุ่น • 4 QR' },
 ]
 
 const CONTACTS = [
@@ -822,7 +823,7 @@ export function App() {
                       className="w-full rounded-xl border-2 border-slate-200 bg-white px-3.5 py-2.5 text-lg font-bold text-slate-900 outline-none transition placeholder:font-normal placeholder:text-slate-300 focus:border-slate-900 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
                     />
                     <p className="mt-1 text-[11px] text-slate-500">
-                      ตัวอย่างป้ายทั้ง 5 แบบจะอัปเดตทันทีตามที่พิมพ์ • กลับมาแก้ใหม่ได้ตลอดจนกว่าแอดมินจะปิดระบบ
+                      ตัวอย่างป้ายทั้ง 6 แบบจะอัปเดตทันทีตามที่พิมพ์ • กลับมาแก้ใหม่ได้ตลอดจนกว่าแอดมินจะปิดระบบ
                     </p>
                   </div>
 
@@ -883,7 +884,7 @@ export function App() {
             <div className="mb-4 flex flex-col gap-3 border-b border-slate-100 pb-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
               <div>
                 <h2 className="flex flex-wrap items-center gap-2 text-sm font-bold text-slate-900 sm:text-base">
-                  ตัวอย่างป้ายสตาฟทั้ง 5 แบบ
+                  ตัวอย่างป้ายสตาฟทั้ง 6 แบบ
                   <span
                     className="rounded-full px-2 py-0.5 text-[11px] font-bold"
                     style={{
@@ -928,7 +929,7 @@ export function App() {
                     }`}
                   >
                     <Grid2x2 className="h-3.5 w-3.5" />
-                    ทั้ง 5 แบบ
+                    ทั้ง 6 แบบ
                   </button>
                   {BADGE_DESIGNS.map((d) => (
                     <button
@@ -952,14 +953,10 @@ export function App() {
             {/* Badge Display */}
             {viewMode === 'grid' ? (
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                {BADGE_DESIGNS.map((d, idx) => (
+                {BADGE_DESIGNS.map((d) => (
                   <div
                     key={d.id}
-                    className={`group flex flex-col ${
-                      idx === BADGE_DESIGNS.length - 1
-                        ? 'sm:col-span-2 sm:mx-auto sm:w-[calc(50%-0.625rem)]'
-                        : ''
-                    }`}
+                    className="group flex flex-col"
                   >
                     <div className="mb-2 flex items-center justify-between gap-2 px-0.5">
                       <div className="min-w-0">
@@ -1025,7 +1022,7 @@ export function App() {
                       className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                     >
                       <Grid2x2 className="h-3.5 w-3.5" />
-                      กลับดูครบ 5 แบบ
+                      กลับดูครบ 6 แบบ
                     </button>
                   </div>
                 </div>
@@ -1082,7 +1079,7 @@ export function App() {
           href="#badge-preview-section"
           className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3.5 py-2.5 text-xs font-bold text-white shadow-lg ring-1 ring-white/10 transition active:scale-95 lg:hidden"
         >
-          <span>ดูป้ายทั้ง 5 แบบ</span>
+          <span>ดูป้ายทั้ง 6 แบบ</span>
           <ArrowDown className="h-3.5 w-3.5" />
         </a>
       )}
@@ -1417,7 +1414,7 @@ export function App() {
       open={printOpen}
       onClose={() => setPrintOpen(false)}
       staff={staffList}
-      initialDesign={viewMode === 'grid' ? 'nightpass' : viewMode}
+      initialDesign={viewMode === 'grid' ? 'swissgrid' : viewMode}
       badgeDesigns={BADGE_DESIGNS}
     />
     </>

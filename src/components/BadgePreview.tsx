@@ -173,12 +173,16 @@ export function BadgePreview({
           background:
             design === 'nightpass'
               ? '#111317'
-              : design === 'altticket'
-                ? '#FAF9F6'
-                : design === 'cleanbold'
-                  ? '#FFFFFF'
-                  : '#F7F8FA',
-          position: 'relative',
+              : design === 'swissgrid'
+                ? '#EFECE6'
+                : design === 'altticket'
+                  ? '#FAF9F6'
+                  : design === 'cleanbold'
+                    ? '#FFFFFF'
+                    : '#F7F8FA',
+          position: 'absolute',
+          left: 0,
+          top: 0,
           overflow: 'hidden',
         }}
       >
@@ -805,6 +809,187 @@ export function BadgePreview({
                 </div>
               </div>
             </div>
+          </>
+        )}
+
+        {/* ================= DESIGN 6: SWISS GRID (Warm Paper + 4-QR Directory) ================= */}
+        {design === 'swissgrid' && (
+          <>
+            {/* White panels inside the architectural ink grid */}
+            <div className="absolute left-[48px] top-[506px] h-[318px] w-[1144px] bg-white" />
+            <div className="absolute left-[48px] top-[996px] h-[68px] w-[1144px] bg-[#111111]" />
+            <div className="absolute left-[48px] top-[1064px] h-[504px] w-[1144px] bg-white" />
+
+            {/* Left color block for oversized division number */}
+            <div
+              className="absolute left-[51px] top-[199px] flex h-[307px] w-[307px] flex-col items-center justify-center"
+              style={{ backgroundColor: meta.colorHex }}
+            >
+              <div
+                className="font-display text-[148px] font-bold leading-none"
+                style={{ color: meta.textHex }}
+              >
+                {meta.num}
+              </div>
+              <div
+                className="font-mono-badge mt-[12px] text-[18px] font-bold tracking-[0.08em]"
+                style={{ color: meta.subTextHex }}
+              >
+                DIVISION
+              </div>
+            </div>
+
+            {/* Crisp 3px ink-black outer frame + internal grid rules */}
+            <div className="pointer-events-none absolute left-[48px] top-[96px] h-[3px] w-[1144px] bg-[#111111]" />
+            <div className="pointer-events-none absolute left-[48px] top-[1688px] h-[3px] w-[1144px] bg-[#111111]" />
+            <div className="pointer-events-none absolute left-[48px] top-[96px] h-[1595px] w-[3px] bg-[#111111]" />
+            <div className="pointer-events-none absolute left-[1189px] top-[96px] h-[1595px] w-[3px] bg-[#111111]" />
+            <div className="pointer-events-none absolute left-[48px] top-[196px] h-[3px] w-[1144px] bg-[#111111]" />
+            <div className="pointer-events-none absolute left-[48px] top-[506px] h-[3px] w-[1144px] bg-[#111111]" />
+            <div className="pointer-events-none absolute left-[48px] top-[824px] h-[3px] w-[1144px] bg-[#111111]" />
+            <div className="pointer-events-none absolute left-[48px] top-[996px] h-[3px] w-[1144px] bg-[#111111]" />
+            <div className="pointer-events-none absolute left-[48px] top-[1316px] h-[3px] w-[1144px] bg-[#111111]" />
+            <div className="pointer-events-none absolute left-[48px] top-[1568px] h-[3px] w-[1144px] bg-[#111111]" />
+            <div className="pointer-events-none absolute left-[880px] top-[96px] h-[103px] w-[3px] bg-[#111111]" />
+            <div className="pointer-events-none absolute left-[358px] top-[196px] h-[313px] w-[3px] bg-[#111111]" />
+            <div className="pointer-events-none absolute left-[792px] top-[824px] h-[175px] w-[3px] bg-[#111111]" />
+            <div className="pointer-events-none absolute left-[992px] top-[824px] h-[175px] w-[3px] bg-[#111111]" />
+            <div className="pointer-events-none absolute left-[620px] top-[1064px] h-[507px] w-[3px] bg-[#111111]" />
+
+            {/* Row 1: Brand wordmark + right pass label */}
+            <img
+              key="swiss-logo-black"
+              src="/assets/logo-black.png"
+              alt="COMCAMP 25TH"
+              className="absolute left-[82px] top-[120px] h-[54px] w-auto object-contain"
+            />
+            <div className="absolute left-[883px] top-[99px] flex h-[97px] w-[306px] flex-col items-center justify-center">
+              <div className="font-display text-[24px] font-bold leading-tight tracking-[0.06em] text-[#111111]">
+                STAFF PASS
+              </div>
+              <div className="font-mono-badge mt-[4px] text-[16px] font-bold tracking-[0.04em] text-[#52525B]">
+                COMCAMP 25TH
+              </div>
+            </div>
+
+            {/* Row 2 right: division title on warm paper */}
+            <div className="font-thai absolute left-[402px] top-[244px] text-[20px] font-medium text-[#71717A]">
+              ฝ่าย / DIVISION
+            </div>
+            <div
+              className={`absolute left-[398px] top-[292px] font-bold leading-none text-[#111111] ${meta.titleFont === 'display' ? 'font-display text-[116px]' : 'font-thai text-[98px]'}`}
+            >
+              {meta.titleText}
+            </div>
+            <div className="font-display absolute left-[402px] top-[432px] text-[22px] font-semibold tracking-[0.05em] text-[#3F3F46]">
+              {meta.subEN}
+            </div>
+
+            {/* Row 3: Centered Hero Nickname (unique centered silhouette!) */}
+            <div className="font-thai absolute inset-x-[60px] top-[544px] text-center text-[21px] font-medium text-[#71717A]">
+              ชื่อเล่น / NICKNAME
+            </div>
+            <div
+              className="font-thai absolute inset-x-[72px] top-[592px] truncate text-center font-bold leading-[1.2]"
+              style={{
+                fontSize: getNicknameFontPx(displayNick, 162),
+                color: isPlaceholderNick ? '#94A3B8' : '#111111',
+              }}
+            >
+              {displayNick}
+            </div>
+
+            {/* Row 4: 3-column hairline spec table */}
+            <div className="font-thai absolute left-[80px] top-[848px] text-[17px] font-medium text-[#71717A]">
+              ชื่อ-นามสกุล / FULL NAME
+            </div>
+            <div className="font-thai absolute left-[80px] top-[882px] max-w-[686px] truncate text-[37px] font-semibold text-[#111111]">
+              {displayName}
+            </div>
+            <div className="font-thai absolute left-[80px] top-[938px] text-[20px] text-[#52525B]">
+              สาขาวิชาวิทยาการคอมพิวเตอร์
+            </div>
+
+            <div className="absolute left-[795px] top-[827px] flex h-[169px] w-[197px] flex-col items-center justify-center">
+              <div className="font-thai text-[17px] font-medium text-[#71717A]">ชั้นปี</div>
+              <div className="font-thai mt-[8px] text-[46px] font-bold leading-none text-[#111111]">
+                {year && year !== '?' ? `ปี ${year}` : '—'}
+              </div>
+            </div>
+            <div className="absolute left-[995px] top-[827px] flex h-[169px] w-[194px] flex-col items-center justify-center">
+              <div className="font-thai text-[17px] font-medium text-[#71717A]">รหัสฝ่าย</div>
+              <div className="font-mono-badge mt-[12px] text-[38px] font-bold leading-none text-[#111111]">
+                25-{meta.num}
+              </div>
+            </div>
+
+            {/* Row 5: QR header bar */}
+            <div className="absolute left-[80px] right-[80px] top-[996px] flex h-[68px] items-center justify-between">
+              <span className="font-thai text-[22px] font-semibold text-white">
+                สแกนติดตามข่าวสารและช่องทางติดต่อสาขา
+              </span>
+              <span className="font-mono-badge text-[16px] font-bold tracking-[0.06em] text-[#D4D4D8]">
+                4 CHANNELS
+              </span>
+            </div>
+
+            {/* Row 6: 2x2 Quad QR Directory (4 verified scannable QR codes!) */}
+            {[
+              { src: '/assets/qr-4-comcamp.png', x: 48,  y: 1064, title: 'Comcamp',      sub: 'เพจหลักค่ายคอมแคมป์', handle: 'fb: comcamp' },
+              { src: '/assets/qr-4-club.png',    x: 620, y: 1064, title: 'CSMJU Club',   sub: 'เพจชมรมคอมฯ',        handle: 'fb: csmju club' },
+              { src: '/assets/qr-4-cs.png',      x: 48,  y: 1316, title: 'CS MJU',       sub: 'เพจวิทย์คอมหลัก',     handle: 'computersciencemju' },
+              { src: '/assets/qr-4-studio.png',  x: 620, y: 1316, title: 'CSMJU Studio', sub: 'เพจสตูดิโอสาขา',      handle: 'csmju.studio' },
+            ].map((q) => (
+              <div
+                key={q.title}
+                className="absolute flex h-[252px] w-[572px] items-center px-[28px]"
+                style={{ left: q.x, top: q.y }}
+              >
+                <div className="flex h-[200px] w-[200px] shrink-0 items-center justify-center border-[2px] border-[#E4E4E7] bg-white p-[4px]">
+                  <img
+                    src={q.src}
+                    alt={q.title}
+                    className="h-full w-full object-contain"
+                    style={{ imageRendering: 'pixelated' }}
+                    draggable={false}
+                  />
+                </div>
+                <div className="ml-[24px] min-w-0">
+                  <div className="font-display text-[29px] font-bold leading-tight text-[#111111]">
+                    {q.title}
+                  </div>
+                  <div className="font-thai mt-[8px] text-[20px] leading-snug text-[#52525B]">
+                    {q.sub}
+                  </div>
+                  <div className="font-mono-badge mt-[12px] truncate text-[15px] text-[#71717A]">
+                    {q.handle}
+                  </div>
+                </div>
+              </div>
+            ))}
+
+            {/* Row 7: Footer seals + faculty info */}
+            <div className="absolute left-[80px] right-[80px] top-[1568px] flex h-[120px] items-center justify-between">
+              <div className="flex items-center gap-[20px]">
+                <img src="/assets/seal-maejo.png" alt="Maejo University" className="h-[52px] w-auto object-contain" />
+                <img src="/assets/seal-csmju.png" alt="CS MJU" className="h-[46px] w-auto object-contain" />
+                <img src="/assets/seal-studio.png" alt="CSMJU Studio" className="h-[52px] w-auto object-contain" />
+              </div>
+              <div className="text-right">
+                <div className="font-thai text-[20px] font-medium text-[#27272A]">
+                  คณะวิทยาศาสตร์ มหาวิทยาลัยแม่โจ้
+                </div>
+                <div className="font-thai mt-[6px] text-[17px] text-[#71717A]">
+                  ติดต่อฉุกเฉิน : 08X-XXX-XXXX (หัวหน้าฝ่าย)
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom role color edge bar */}
+            <div
+              className="absolute inset-x-0 bottom-0 h-[28px]"
+              style={{ backgroundColor: meta.colorHex }}
+            />
           </>
         )}
 
