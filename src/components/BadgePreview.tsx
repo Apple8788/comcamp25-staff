@@ -142,12 +142,11 @@ export function BadgePreview({
   const logoSrc = meta.lightBanner ? '/assets/logo-black.png' : '/assets/logo-white.png'
 
   const isStudioDark = meta.colorHex === '#09090B'
-  const nightAccent = isStudioDark ? '#E4E4E7' : meta.colorHex
-  const nightGlow = isStudioDark ? 'rgba(228,228,231,0.18)' : `${meta.colorHex}55`
-  const nightBadgeBg = isStudioDark ? '#18181B' : meta.colorHex
-  const nightBadgeBorder = isStudioDark ? '#A1A1AA' : meta.accentHex
-  const nightBadgeText = isStudioDark ? '#FFFFFF' : meta.textHex
-  const nightBadgeSub = isStudioDark ? '#D4D4D8' : meta.subTextHex
+  const darkRuleAccent = isStudioDark ? '#E4E4E7' : meta.colorHex
+  const darkBlockBg = isStudioDark ? '#18181B' : meta.colorHex
+  const darkBlockBorder = isStudioDark ? '#52525B' : 'transparent'
+  const darkBlockText = isStudioDark ? '#FFFFFF' : meta.textHex
+  const darkBlockSub = isStudioDark ? '#D4D4D8' : meta.subTextHex
 
   return (
     <div
@@ -166,14 +165,14 @@ export function BadgePreview({
       {/* Fixed 1240x1754 internal coordinate canvas (exact 1/4 A4 @ 300 ppi Photoshop parity) */}
       <div
         ref={canvasRef}
-        className="origin-top-left select-none"
+        className="font-thai origin-top-left select-none"
         style={{
           width: 1240,
           height: 1754,
           transform: scale === 1 ? 'none' : `scale(${scale})`,
           background:
             design === 'nightpass'
-              ? '#0B0F17'
+              ? '#111317'
               : design === 'altticket'
                 ? '#FAF9F6'
                 : design === 'cleanbold'
@@ -659,200 +658,161 @@ export function BadgePreview({
           </>
         )}
 
-        {/* ================= DESIGN 5: NIGHT PASS (Dark Swiss Tech Pass) ================= */}
+        {/* ================= DESIGN 5: DARK EDITORIAL (Matte Print Pass) ================= */}
         {design === 'nightpass' && (
           <>
-            {/* Hairline architectural tech grid */}
+            {/* Top role color edge bar */}
             <div
-              className="pointer-events-none absolute inset-0"
-              style={{
-                backgroundImage:
-                  'linear-gradient(to right, rgba(255,255,255,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.045) 1px, transparent 1px)',
-                backgroundSize: '48px 48px',
-              }}
+              className="absolute inset-x-0 top-0 h-[18px]"
+              style={{ backgroundColor: darkRuleAccent }}
             />
 
-            {/* Soft top-right ambient glow */}
-            <div
-              className="pointer-events-none absolute -right-[160px] -top-[160px] h-[720px] w-[720px] rounded-full"
-              style={{
-                background: `radial-gradient(circle, ${nightGlow} 0%, rgba(11,15,23,0) 68%)`,
-              }}
-            />
-
-            {/* Crisp outer double-frame accent */}
-            <div
-              className="pointer-events-none absolute inset-[28px] rounded-[34px] border"
-              style={{ borderColor: 'rgba(255,255,255,0.12)' }}
-            />
-
-            {/* Left vertical role beacon strip */}
-            <div
-              className="absolute left-0 top-[210px] h-[820px] w-[14px] rounded-r-full"
-              style={{ backgroundColor: nightAccent }}
-            />
-
-            {/* Top brand + live status row */}
+            {/* Header brand + clean right pass label (no AI pills or glows) */}
             <img
               key="night-logo-white"
               src="/assets/logo-white.png"
               alt="COMCAMP 25TH"
-              className="absolute left-[84px] top-[128px] h-[56px] w-auto object-contain"
+              className="absolute left-[84px] top-[128px] h-[54px] w-auto object-contain"
             />
-            <div
-              className="absolute right-[84px] top-[124px] flex items-center gap-[14px] rounded-full border px-[26px] py-[12px]"
-              style={{
-                borderColor: 'rgba(255,255,255,0.2)',
-                backgroundColor: 'rgba(255,255,255,0.05)',
-              }}
-            >
-              <span className="h-[12px] w-[12px] rounded-full" style={{ backgroundColor: nightAccent }} />
-              <span className="font-mono-badge text-[20px] font-bold tracking-[0.08em] text-white">
-                {isStudioDark ? 'CREW • ALL ACCESS' : `PASS // 25-${meta.num}`}
-              </span>
+            <div className="font-display absolute right-[84px] top-[126px] text-right text-[26px] font-bold tracking-[0.06em] text-white">
+              STAFF PASS
             </div>
-
-            <div className="font-mono-badge absolute left-[84px] top-[200px] text-[17px] tracking-[0.14em] text-slate-400">
-              COMCAMP 25TH  •  CS MAEJO UNIVERSITY  •  2027
+            <div className="font-mono-badge absolute right-[84px] top-[164px] text-right text-[17px] font-medium tracking-[0.04em] text-zinc-400">
+              NO. 25-{meta.num}
             </div>
+            <div className="absolute left-[84px] right-[84px] top-[218px] h-[2px] bg-zinc-700/80" />
 
-            {/* Distinct role block */}
+            {/* Clean flat role block */}
             <div
-              className="absolute left-[84px] top-[256px] flex h-[236px] w-[1072px] items-center justify-between overflow-hidden rounded-[26px] border-[3px] px-[48px]"
+              className="absolute left-[84px] top-[262px] flex h-[228px] w-[1072px] items-center justify-between rounded-[12px] px-[48px]"
               style={{
-                backgroundColor: nightBadgeBg,
-                borderColor: nightBadgeBorder,
-                boxShadow: isStudioDark ? '0 0 0 1px rgba(255,255,255,0.06) inset' : 'none',
+                backgroundColor: darkBlockBg,
+                border: isStudioDark ? `2px solid ${darkBlockBorder}` : 'none',
               }}
             >
               <div>
-                <div className="font-mono-badge text-[21px] font-bold tracking-[0.12em]" style={{ color: nightBadgeSub }}>
-                  DIVISION {meta.num}  //  {meta.subShortEN}
+                <div
+                  className="font-thai text-[20px] font-semibold"
+                  style={{ color: darkBlockSub }}
+                >
+                  ฝ่าย • DIVISION {meta.num}
                 </div>
                 <div
-                  className={`mt-[8px] font-bold leading-none ${meta.titleFont === 'display' ? 'font-display text-[124px]' : 'font-thai text-[108px]'}`}
-                  style={{ color: nightBadgeText }}
+                  className={`mt-[4px] font-bold leading-none ${meta.titleFont === 'display' ? 'font-display text-[122px]' : 'font-thai text-[104px]'}`}
+                  style={{ color: darkBlockText }}
                 >
                   {meta.titleText}
                 </div>
-              </div>
-              <div className="flex items-center gap-[36px]">
                 <div
-                  className="h-[142px] w-[2px]"
-                  style={{ backgroundColor: meta.lightBanner ? 'rgba(15,23,42,0.2)' : 'rgba(255,255,255,0.22)' }}
+                  className="font-display mt-[8px] text-[20px] font-semibold tracking-[0.06em]"
+                  style={{ color: darkBlockSub }}
+                >
+                  {meta.subEN}
+                </div>
+              </div>
+              <div className="flex items-center gap-[40px]">
+                <div
+                  className="h-[144px] w-[2px]"
+                  style={{
+                    backgroundColor: meta.lightBanner
+                      ? 'rgba(15,23,42,0.18)'
+                      : 'rgba(255,255,255,0.2)',
+                  }}
                 />
                 <RoleEmblem
                   kind={meta.emblemKind}
-                  size={150}
-                  color={meta.lightBanner ? 'rgba(15,23,42,0.88)' : 'rgba(255,255,255,0.92)'}
+                  size={146}
+                  color={meta.lightBanner ? 'rgba(15,23,42,0.9)' : 'rgba(255,255,255,0.92)'}
                 />
               </div>
             </div>
 
-            {/* Giant hero nickname */}
-            <div className="font-mono-badge absolute left-[88px] top-[550px] text-[20px] font-bold tracking-[0.12em] text-slate-400">
-              // NICKNAME • ชื่อเล่น
+            {/* Hero nickname */}
+            <div className="font-thai absolute left-[86px] top-[558px] text-[22px] font-medium text-zinc-400">
+              ชื่อเล่น / NICKNAME
             </div>
             <div
-              className="font-thai absolute left-[82px] top-[594px] max-w-[1076px] truncate font-bold leading-[1.22]"
+              className="font-thai absolute left-[82px] top-[604px] max-w-[1076px] truncate font-bold leading-[1.22]"
               style={{
-                fontSize: getNicknameFontPx(displayNick, 178),
-                color: isPlaceholderNick ? '#64748B' : '#FFFFFF',
+                fontSize: getNicknameFontPx(displayNick, 174),
+                color: isPlaceholderNick ? '#71717A' : '#FFFFFF',
               }}
             >
               {displayNick}
             </div>
 
-            {/* Accent divider */}
-            <div className="absolute left-[84px] top-[826px] flex w-[1072px] items-center">
-              <div className="h-[6px] w-[196px] rounded-full" style={{ backgroundColor: nightAccent }} />
-              <div className="h-[2px] flex-1 bg-white/15" />
+            {/* Editorial hairline rule */}
+            <div className="absolute left-[84px] top-[830px] flex w-[1072px] items-center">
+              <div className="h-[5px] w-[160px]" style={{ backgroundColor: darkRuleAccent }} />
+              <div className="h-[2px] flex-1 bg-zinc-700" />
             </div>
 
-            {/* Dark technical metadata cells */}
-            <div className="absolute left-[84px] top-[868px] grid w-[1072px] grid-cols-[1fr_240px] gap-[18px]">
+            {/* Full name, year, emergency contact (same real structure as #1–#4) */}
+            <div className="font-thai absolute left-[84px] top-[874px] max-w-[820px] truncate text-[44px] font-semibold text-white">
+              {displayName}
+            </div>
+            <div className="font-thai absolute left-[84px] top-[942px] text-[28px] text-zinc-300">
+              {displayYear}
+            </div>
+            <div className="font-thai absolute left-[84px] top-[996px] text-[25px] font-medium text-zinc-400">
+              ติดต่อฉุกเฉิน : 08X-XXX-XXXX (หัวหน้าฝ่าย)
+            </div>
+
+            {/* Clean barcode stub */}
+            <div className="absolute right-[84px] top-[956px] flex flex-col items-end">
+              <MiniBarcode width={212} height={44} color="#E4E4E7" />
+              <div className="font-mono-badge mt-[12px] text-[17px] font-bold tracking-[0.04em] text-zinc-400">
+                NO. 25-{meta.num}
+              </div>
+            </div>
+
+            {/* Clean full-width white QR footer band (practical for real-world printing & scanning) */}
+            <div className="absolute inset-x-0 bottom-0 top-[1128px] bg-white">
               <div
-                className="rounded-[18px] border px-[28px] py-[20px]"
-                style={{ borderColor: 'rgba(255,255,255,0.14)', backgroundColor: 'rgba(255,255,255,0.035)' }}
-              >
-                <div className="font-mono-badge text-[16px] tracking-[0.1em] text-slate-400">FULL NAME • ชื่อ-นามสกุล</div>
-                <div className="font-thai mt-[8px] truncate text-[40px] font-semibold leading-tight text-white">
-                  {displayName}
-                </div>
+                className="h-[6px] w-full"
+                style={{ backgroundColor: darkRuleAccent }}
+              />
+              <div className="font-thai absolute left-[84px] top-[42px] text-[25px] font-semibold text-slate-800">
+                สแกนติดตามข่าวสารและช่องทางติดต่อสาขา
               </div>
-              <div
-                className="rounded-[18px] border px-[24px] py-[20px]"
-                style={{ borderColor: 'rgba(255,255,255,0.14)', backgroundColor: 'rgba(255,255,255,0.035)' }}
-              >
-                <div className="font-mono-badge text-[16px] tracking-[0.1em] text-slate-400">YEAR • ชั้นปี</div>
-                <div className="font-display mt-[8px] text-[40px] font-bold leading-tight text-white">
-                  {year && year !== '?' ? `YEAR ${year}` : 'CS MJU'}
-                </div>
+              <div className="absolute inset-x-[112px] top-[114px] flex justify-between">
+                <QrItem
+                  src="/assets/qr-1.png"
+                  title="เพจ Comcamp"
+                  sub="FB : Comcamp"
+                  size={212}
+                  bracketMode="plain"
+                />
+                <QrItem
+                  src="/assets/qr-2.png"
+                  title="เพจชมรมคอมฯ"
+                  sub="FB : CSMJU COMCLUB"
+                  size={212}
+                  bracketMode="plain"
+                />
+                <QrItem
+                  src="/assets/qr-3.png"
+                  title="เพจสาขา CS MJU"
+                  sub="ติดต่อ / ข้อมูลสาขา"
+                  size={212}
+                  bracketMode="plain"
+                />
               </div>
-            </div>
-
-            {/* Emergency contact + light-on-dark barcode */}
-            <div className="absolute left-[84px] right-[84px] top-[1024px] flex items-center justify-between">
-              <div>
-                <div className="font-thai text-[23px] font-medium text-slate-300">
-                  สาขาวิชาวิทยาการคอมพิวเตอร์ • คณะวิทยาศาสตร์ มหาวิทยาลัยแม่โจ้
-                </div>
-                <div className="font-mono-badge mt-[6px] text-[18px] text-slate-400">
-                  ID: CC25-{meta.num}-STAFF  •  VERIFIED PASS
-                </div>
-              </div>
-              <div className="flex flex-col items-end">
-                <MiniBarcode width={220} height={42} color="#E2E8F0" />
-                <div className="font-mono-badge mt-[8px] text-[16px] tracking-[0.08em] text-slate-400">
-                  NO. 25-{meta.num}
-                </div>
-              </div>
-            </div>
-
-            {/* Pure-white QR Scanner Dock (guarantees instant real-world scanning!) */}
-            <div className="absolute left-[68px] right-[68px] top-[1128px] h-[488px] rounded-[30px] bg-white px-[54px] pt-[36px] shadow-[0_14px_40px_rgba(0,0,0,0.45)]">
-              <div className="mb-[28px] flex items-center justify-between">
-                <div className="font-thai text-[24px] font-bold text-slate-900">
-                  สแกนติดตามข่าวสารและช่องทางติดต่อสาขา
-                </div>
-                <div
-                  className="font-mono-badge rounded-full px-[18px] py-[6px] text-[16px] font-bold"
-                  style={{
-                    backgroundColor: isStudioDark ? '#09090B' : meta.colorHex,
-                    color: meta.textHex,
-                  }}
-                >
-                  SCAN ME
-                </div>
-              </div>
-              <div className="flex justify-between px-[16px]">
-                <QrItem src="/assets/qr-1.png" title="เพจ Comcamp" sub="FB : Comcamp" size={216} bracketMode="lbracket" bracketColor={isStudioDark ? '#09090B' : meta.colorHex} />
-                <QrItem src="/assets/qr-2.png" title="เพจชมรมคอมฯ" sub="FB : CSMJU COMCLUB" size={216} bracketMode="lbracket" bracketColor={isStudioDark ? '#09090B' : meta.colorHex} />
-                <QrItem src="/assets/qr-3.png" title="เพจสาขา CS MJU" sub="ติดต่อ / ข้อมูลสาขา" size={216} bracketMode="lbracket" bracketColor={isStudioDark ? '#09090B' : meta.colorHex} />
-              </div>
-            </div>
-
-            {/* Bottom white seal strip + glowing footer line */}
-            <div className="absolute left-[84px] right-[84px] top-[1644px] flex items-center justify-between">
-              <div className="rounded-full bg-white/95 px-[20px] py-[8px]">
+              <div className="absolute inset-x-[84px] top-[488px] flex items-center justify-between border-t border-slate-200 pt-[26px]">
                 <InstMiniSeals />
-              </div>
-              <div className="font-display text-[20px] font-bold tracking-[0.1em] text-slate-300">
-                COMCAMP 25TH • NIGHT EDITION
+                <div className="font-thai text-[19px] font-medium text-slate-500">
+                  คณะวิทยาศาสตร์ มหาวิทยาลัยแม่โจ้
+                </div>
               </div>
             </div>
-            <div
-              className="absolute inset-x-0 bottom-0 h-[16px]"
-              style={{ backgroundColor: nightAccent }}
-            />
           </>
         )}
 
         {/* Shared optional punch-slot guide */}
         {showPunchGuide && (
           <div
-            className={`pointer-events-none absolute top-[42px] h-[28px] w-[190px] rounded-full border-[2px] ${
-              design === 'nightpass' ? 'border-white/40 bg-[#0B0F17]' : 'border-slate-400 bg-white/90'
+            className={`pointer-events-none absolute top-[46px] h-[28px] w-[190px] rounded-full border-[2px] ${
+              design === 'nightpass' ? 'border-zinc-500 bg-[#111317]' : 'border-slate-400 bg-white/90'
             }`}
             style={{ left: design === 'altticket' ? 580 : 525 }}
           />

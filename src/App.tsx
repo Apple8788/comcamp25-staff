@@ -39,11 +39,11 @@ import {
 import type { BadgeDesignId, SheetState, StaffRecord } from './types'
 
 const BADGE_DESIGNS: { id: BadgeDesignId; label: string; shortLabel: string; desc: string }[] = [
-  { id: 'basic', label: 'แบบที่ 1 • Basic', shortLabel: '#1', desc: 'แถบสีด้านบนเรียบง่าย' },
-  { id: 'rich', label: 'แบบที่ 2 • Rich', shortLabel: '#2', desc: 'หัวเฉียง + ลายน้ำ 25 + บาร์โค้ด' },
-  { id: 'altticket', label: 'แบบที่ 3 • Alt Ticket', shortLabel: '#3', desc: 'สันสีแนวตั้ง + รอยปรุตั๋ว' },
-  { id: 'cleanbold', label: 'แบบที่ 4 • Clean Bold', shortLabel: '#4', desc: 'กรอบสี 4 ด้าน + ถาด QR' },
-  { id: 'nightpass', label: 'แบบที่ 5 • Night Pass', shortLabel: '#5', desc: 'ธีมดาร์กเทค • กริด + แท่นสแกน QR ขาว' },
+  { id: 'basic', label: 'แบบที่ 1 Basic', shortLabel: '#1', desc: 'แถบสีด้านบนเรียบง่าย' },
+  { id: 'rich', label: 'แบบที่ 2 Rich', shortLabel: '#2', desc: 'หัวเฉียง ลายน้ำ 25 บาร์โค้ด' },
+  { id: 'altticket', label: 'แบบที่ 3 Alt Ticket', shortLabel: '#3', desc: 'สันสีแนวตั้ง รอยปรุตั๋ว' },
+  { id: 'cleanbold', label: 'แบบที่ 4 Clean Bold', shortLabel: '#4', desc: 'กรอบสี 4 ด้าน ถาด QR' },
+  { id: 'nightpass', label: 'แบบที่ 5 Dark', shortLabel: '#5', desc: 'พื้นเข้ม เรียบ คมชัด' },
 ]
 
 const CONTACTS = [
@@ -51,9 +51,9 @@ const CONTACTS = [
     id: 'fb',
     label: 'Facebook',
     sub: 'ทักแชทแจ้งแก้ไขทาง Facebook',
-    value: 'เปิดโปรไฟล์ Facebook',
+    value: 'เปิดโปรไฟล์',
     href: 'https://www.facebook.com/profile.php?id=61592208560310',
-    accent: 'border-blue-200 bg-blue-50/70 hover:bg-blue-50 text-blue-700',
+    accent: 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700',
   },
   {
     id: 'ig',
@@ -61,14 +61,14 @@ const CONTACTS = [
     sub: 'ไดเร็กไอจี @photo.applxvisett',
     value: '@photo.applxvisett',
     href: 'https://www.instagram.com/photo.applxvisett/',
-    accent: 'border-pink-200 bg-gradient-to-r from-pink-50/80 to-purple-50/80 hover:from-pink-50 hover:to-purple-50 text-pink-700',
+    accent: 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700',
   },
 ] as const
 
 function BrandIcon({ id }: { id: 'fb' | 'ig' }) {
   if (id === 'fb') {
     return (
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1877F2] text-white shadow-xs">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#1877F2] text-white">
         <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden="true">
           <path d="M13.5 22v-8.2h2.75l.41-3.2H13.5V8.55c0-.93.26-1.56 1.59-1.56h1.7V4.12c-.3-.04-1.3-.12-2.47-.12-2.45 0-4.12 1.5-4.12 4.24v2.36H7.44v3.2h2.76V22h3.3z" />
         </svg>
@@ -76,7 +76,7 @@ function BrandIcon({ id }: { id: 'fb' | 'ig' }) {
     )
   }
   return (
-    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-[#F58529] via-[#DD2A7B] to-[#8134AF] text-white shadow-xs">
+    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#E1306C] text-white">
       <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
         <circle cx="12" cy="12" r="4.2" />
@@ -360,51 +360,50 @@ export function App() {
   return (
     <>
     <div className="no-print min-h-screen bg-slate-50 text-slate-900">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/92 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-3.5 py-2.5 sm:gap-3 sm:px-6 sm:py-3">
-          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+      {/* Top Navbar (zero collision down to 320px) */}
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-3.5 py-2.5 sm:gap-4 sm:px-6 sm:py-3">
+          <div className="flex min-w-0 shrink items-center gap-3 overflow-hidden">
             <img
               src="/assets/logo-black.png"
               alt="COMCAMP 25TH"
-              className="h-6 w-auto shrink-0 object-contain sm:h-8"
+              className="h-5 w-auto shrink-0 object-contain sm:h-7"
             />
-            <div className="hidden h-6 w-px bg-slate-200 sm:block" />
-            <div className="min-w-0 leading-tight">
-              <div className="font-thai whitespace-nowrap text-xs font-bold text-slate-900 sm:text-base">
-                <span className="sm:hidden">ชื่อเล่นป้ายสตาฟ</span>
-                <span className="hidden sm:inline">ระบบใส่ชื่อเล่นป้ายสตาฟ</span>
+            <div className="hidden h-5 w-px shrink-0 bg-slate-200 sm:block" />
+            <div className="hidden min-w-0 leading-tight sm:block">
+              <div className="font-thai truncate text-sm font-bold text-slate-900 md:text-base">
+                ระบบใส่ชื่อเล่นป้ายสตาฟ
               </div>
-              <div className="hidden truncate text-[11px] text-slate-500 sm:block">
-                ขนาด A6 (1/4 A4) • ฟอนต์ตรงไฟล์ Photoshop • 5 ดีไซน์
+              <div className="hidden truncate text-[11px] text-slate-500 lg:block">
+                ขนาด A6 (1/4 A4) สำหรับฝ่ายและทีมงาน Comcamp 25th
               </div>
             </div>
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            {/* Sync Status Pill */}
+            {/* Sync Status Indicator */}
             <div
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-1 text-[11px] font-medium sm:px-2.5 sm:text-xs ${
+              className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-2 text-xs font-medium sm:h-auto sm:rounded-full sm:px-2.5 sm:py-1 ${
                 sheetState?.source === 'sheets'
                   ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                   : 'border-amber-200 bg-amber-50 text-amber-700'
               }`}
               title={
                 sheetState?.source === 'sheets'
-                  ? 'เชื่อมต่อ Google Sheets แบบเรียลไทม์'
-                  : 'กำลังใช้ข้อมูลสำรองในเครื่อง — ตั้งค่า Apps Script URL ในเมนูแอดมินเพื่อซิงค์จริง'
+                  ? 'เชื่อมต่อ Google Sheets แล้ว'
+                  : 'โหมดทดสอบในเครื่อง'
               }
             >
               <span
-                className={`h-2 w-2 rounded-full ${
+                className={`h-2 w-2 shrink-0 rounded-full ${
                   sheetState?.source === 'sheets' ? 'bg-emerald-500' : 'bg-amber-500'
                 }`}
               />
-              <span className="hidden sm:inline">
+              <span className="hidden lg:inline">
                 {sheetState?.source === 'sheets' ? 'เชื่อมต่อ Google Sheets' : 'โหมดทดสอบในเครื่อง'}
               </span>
-              <span className="sm:hidden">
-                {sheetState?.source === 'sheets' ? 'ซิงค์' : 'Local'}
+              <span className="hidden sm:inline lg:hidden">
+                {sheetState?.source === 'sheets' ? 'ซิงค์แล้ว' : 'Local'}
               </span>
             </div>
 
@@ -449,6 +448,15 @@ export function App() {
 
       {/* Main Content */}
       <main className="mx-auto max-w-[1440px] px-3.5 py-4 pb-24 sm:px-6 sm:py-6 lg:pb-8">
+        {/* Clean mobile page heading (keeps top navbar spacious) */}
+        <div className="mb-3.5 sm:hidden">
+          <h1 className="font-thai text-base font-bold text-slate-900">
+            ระบบใส่ชื่อเล่นป้ายสตาฟ
+          </h1>
+          <p className="text-xs text-slate-500">
+            ขนาด A6 (1/4 A4) สำหรับทีมงาน Comcamp 25th
+          </p>
+        </div>
         {/* Sync Error Alert */}
         {syncError && (
           <div className="mb-4 flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
@@ -507,7 +515,7 @@ export function App() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
                 {ROLES.map((r) => {
                   const active = selectedRole === r.key
                   const stats = roleCounts[r.key] ?? { total: 0, filled: 0 }
@@ -880,7 +888,7 @@ export function App() {
                       {selectedStaff.fullName} (ปี {selectedStaff.year})
                     </span>
                   ) : (
-                    'แสดงตามฝ่ายที่เลือก • ฟอนต์ตรงไฟล์ Photoshop: IBM Plex Sans Thai, Chakra Petch, Consolas'
+                    'แสดงตามฝ่ายและข้อมูลที่เลือก'
                   )}
                 </p>
               </div>
@@ -944,11 +952,6 @@ export function App() {
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
                           <span className="truncate">{d.label}</span>
-                          {d.id === 'nightpass' && (
-                            <span className="shrink-0 rounded-full bg-slate-900 px-1.5 py-0.5 text-[10px] font-bold text-white">
-                              ใหม่
-                            </span>
-                          )}
                         </div>
                         <div className="truncate text-[11px] text-slate-500">{d.desc}</div>
                       </div>

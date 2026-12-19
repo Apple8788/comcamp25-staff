@@ -2,11 +2,12 @@
 
 @theme {
   --font-thai: "IBM Plex Sans Thai", sans-serif;
-  --font-display: "Chakra Petch", sans-serif;
-  --font-mono-badge: "Consolas", "JetBrains Mono", ui-monospace, monospace;
+  --font-display: "Chakra Petch", "IBM Plex Sans Thai", sans-serif;
+  --font-mono-badge: "JetBrains Mono", "Consolas", "IBM Plex Sans Thai", ui-monospace, monospace;
 }
 
 @layer base {
+  html,
   body {
     font-family: "IBM Plex Sans Thai", sans-serif;
   }
@@ -21,7 +22,7 @@
 }
 
 .font-mono-badge {
-  font-family: "Consolas", "JetBrains Mono", ui-monospace, monospace;
+  font-family: "JetBrains Mono", "Consolas", "IBM Plex Sans Thai", ui-monospace, monospace;
 }
 
 .no-scrollbar::-webkit-scrollbar {
