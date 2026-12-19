@@ -103,6 +103,32 @@ export async function updateStaffNickname(
   }
 }
 
+export async function verifyAdminPin(
+  pin: string,
+  currentIsOpen: boolean,
+): Promise<{ isOpen: boolean; source: 'sheets' | 'local' }> {
+  const cleanPin = pin.trim()
+  if (!cleanPin) throw new Error('กรุณากรอกรหัสผ่านแอดมิน')
+  const url = getAppsScriptUrl()
+  if (!url) {
+    if (cleanPin !== 'comcamp25') {
+      throw new Error('รหัสผ่านแอดมินไม่ถูกต้อง')
+    }
+    return { isOpen: currentIsOpen, source: 'local' }
+  }
+
+  // Calls toggleLock with the current isOpen value so it verifies the PIN safely
+  // even against previously deployed Code.gs without changing system status.
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: 'toggleLock', pin: cleanPin, isOpen: currentIsOpen }),
+  })
+  const data = await res.json()
+  if (!data.ok) throw new Error(data.error || 'รหัสผ่านแอดมินไม่ถูกต้อง')
+  return { isOpen: Boolean(data.isOpen), source: 'sheets' }
+}
+
 export async function toggleSystemLock(
   pin: string,
   nextOpen: boolean,

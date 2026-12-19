@@ -15,12 +15,12 @@ import {
   Lock,
   LockOpen,
   Maximize2,
+  MessageCircle,
   MessageCircleWarning,
   Printer,
   RefreshCw,
   Save,
   Search,
-  Settings2,
   ShieldCheck,
   UserCheck,
   X,
@@ -35,6 +35,7 @@ import {
   saveAppsScriptUrl,
   toggleSystemLock,
   updateStaffNickname,
+  verifyAdminPin,
 } from './lib/sheetApi'
 import type { BadgeDesignId, SheetState, StaffRecord } from './types'
 
@@ -86,8 +87,6 @@ function BrandIcon({ id }: { id: 'fb' | 'ig' }) {
   )
 }
 
-const SOURCE_SHEET_URL =
-  'https://docs.google.com/spreadsheets/d/1yIXWLoIy_5EwNcF-A3NyvSzFnGt34wZkm17lZfsQBVU/edit?gid=0#gid=0'
 const BACKUP_SHEET_URL =
   'https://docs.google.com/spreadsheets/d/1-2urxOVc8cmqx1xmbFyXKDS6PuL9nw4af94UEhnY3Mg/edit?gid=0#gid=0'
 
@@ -124,6 +123,7 @@ export function App() {
   const [copiedReport, setCopiedReport] = useState(false)
 
   const [adminOpen, setAdminOpen] = useState(false)
+  const [adminUnlocked, setAdminUnlocked] = useState(false)
   const [adminPin, setAdminPin] = useState('')
   const [adminBusy, setAdminBusy] = useState(false)
   const [adminFeedback, setAdminFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
@@ -131,6 +131,19 @@ export function App() {
   const [printOpen, setPrintOpen] = useState(false)
   const [singleExporting, setSingleExporting] = useState(false)
   const singleCanvasRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault()
+        setAdminFeedback(null)
+        setScriptUrlInput(getAppsScriptUrl())
+        setAdminOpen(true)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
 
   const loadData = useCallback(async () => {
     setLoading(true)
@@ -295,6 +308,29 @@ export function App() {
     }
   }
 
+  const handleUnlockAdmin = async (e?: React.FormEvent) => {
+    e?.preventDefault()
+    if (!adminPin.trim()) {
+      setAdminFeedback({ type: 'err', text: 'กรุณากรอกรหัสผ่านแอดมิน' })
+      return
+    }
+    setAdminBusy(true)
+    setAdminFeedback(null)
+    try {
+      const res = await verifyAdminPin(adminPin, sheetState?.isOpen ?? true)
+      setSheetState((prev) => (prev ? { ...prev, isOpen: res.isOpen, source: res.source } : prev))
+      setAdminUnlocked(true)
+      setAdminFeedback(null)
+    } catch (err) {
+      setAdminFeedback({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'รหัสผ่านแอดมินไม่ถูกต้อง',
+      })
+    } finally {
+      setAdminBusy(false)
+    }
+  }
+
   const handleToggleLock = async (nextOpen: boolean) => {
     setAdminBusy(true)
     setAdminFeedback(null)
@@ -360,50 +396,41 @@ export function App() {
   return (
     <>
     <div className="no-print min-h-screen bg-slate-50 text-slate-900">
-      {/* Top Navbar (zero collision down to 320px) */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-3.5 py-2.5 sm:gap-4 sm:px-6 sm:py-3">
-          <div className="flex min-w-0 shrink items-center gap-3 overflow-hidden">
+      {/* Desktop Top Bar (hidden on mobile — mobile uses centered logo below) */}
+      <header className="sticky top-0 z-30 hidden border-b border-slate-200 bg-white/95 backdrop-blur-sm sm:block">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-6 py-3">
+          <div className="flex min-w-0 items-center gap-3">
             <img
               src="/assets/logo-black.png"
               alt="COMCAMP 25TH"
-              className="h-5 w-auto shrink-0 object-contain sm:h-7"
+              className="h-7 w-auto shrink-0 object-contain"
             />
-            <div className="hidden h-5 w-px shrink-0 bg-slate-200 sm:block" />
-            <div className="hidden min-w-0 leading-tight sm:block">
+            <div className="h-5 w-px shrink-0 bg-slate-200" />
+            <div className="min-w-0 leading-tight">
               <div className="font-thai truncate text-sm font-bold text-slate-900 md:text-base">
                 ระบบใส่ชื่อเล่นป้ายสตาฟ
-              </div>
-              <div className="hidden truncate text-[11px] text-slate-500 lg:block">
-                ขนาด A6 (1/4 A4) สำหรับฝ่ายและทีมงาน Comcamp 25th
               </div>
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            {/* Sync Status Indicator */}
+          <div className="flex shrink-0 items-center gap-2">
             <div
-              className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-2 text-xs font-medium sm:h-auto sm:rounded-full sm:px-2.5 sm:py-1 ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${
                 sheetState?.source === 'sheets'
                   ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                   : 'border-amber-200 bg-amber-50 text-amber-700'
               }`}
-              title={
-                sheetState?.source === 'sheets'
-                  ? 'เชื่อมต่อ Google Sheets แล้ว'
-                  : 'โหมดทดสอบในเครื่อง'
-              }
             >
               <span
                 className={`h-2 w-2 shrink-0 rounded-full ${
                   sheetState?.source === 'sheets' ? 'bg-emerald-500' : 'bg-amber-500'
                 }`}
               />
-              <span className="hidden lg:inline">
-                {sheetState?.source === 'sheets' ? 'เชื่อมต่อ Google Sheets' : 'โหมดทดสอบในเครื่อง'}
+              <span className="hidden md:inline">
+                {sheetState?.source === 'sheets' ? 'เชื่อมต่อ Google Sheets' : 'โหมดทดสอบ'}
               </span>
-              <span className="hidden sm:inline lg:hidden">
-                {sheetState?.source === 'sheets' ? 'ซิงค์แล้ว' : 'Local'}
+              <span className="md:hidden">
+                {sheetState?.source === 'sheets' ? 'ซิงค์' : 'Local'}
               </span>
             </div>
 
@@ -411,51 +438,47 @@ export function App() {
               type="button"
               onClick={loadData}
               disabled={loading}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 transition hover:bg-slate-50 active:scale-95 disabled:opacity-50 sm:h-auto sm:w-auto sm:gap-1.5 sm:px-2.5 sm:py-1.5"
-              title="รีเฟรชรายชื่อจากฐานข้อมูล"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 active:scale-95 disabled:opacity-50"
+              title="รีเฟรชรายชื่อ"
               aria-label="รีเฟรชรายชื่อ"
             >
-              <RefreshCw className={`h-4 w-4 sm:h-3.5 sm:w-3.5 ${loading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span className="hidden md:inline">รีเฟรช</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setContactOpen(true)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-2.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 active:scale-95 sm:h-auto sm:py-1.5"
-              aria-label="ติดต่อแอดมิน"
-            >
-              <MessageCircleWarning className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
-              <span className="hidden sm:inline">ติดต่อแอดมิน</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setAdminOpen(true)
-                setAdminFeedback(null)
-                setScriptUrlInput(getAppsScriptUrl())
-              }}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 transition hover:bg-slate-50 active:scale-95 sm:h-auto sm:w-auto sm:gap-1.5 sm:px-2.5 sm:py-1.5"
-              aria-label="เมนูแอดมิน"
-            >
-              <Settings2 className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
-              <span className="hidden md:inline">แอดมิน</span>
             </button>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-[1440px] px-3.5 py-4 pb-24 sm:px-6 sm:py-6 lg:pb-8">
-        {/* Clean mobile page heading (keeps top navbar spacious) */}
-        <div className="mb-3.5 sm:hidden">
-          <h1 className="font-thai text-base font-bold text-slate-900">
+      <main className="mx-auto max-w-[1440px] px-3.5 pb-24 pt-5 sm:px-6 sm:py-6 sm:pb-24">
+        {/* Mobile Centered Logo Header (no navbar on phones) */}
+        <div className="mb-5 flex flex-col items-center text-center sm:hidden">
+          <img
+            src="/assets/logo-black.png"
+            alt="COMCAMP 25TH"
+            className="h-8 w-auto object-contain"
+          />
+          <h1 className="font-thai mt-2.5 text-base font-bold text-slate-900">
             ระบบใส่ชื่อเล่นป้ายสตาฟ
           </h1>
-          <p className="text-xs text-slate-500">
-            ขนาด A6 (1/4 A4) สำหรับทีมงาน Comcamp 25th
-          </p>
+          <div className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                sheetState?.source === 'sheets' ? 'bg-emerald-500' : 'bg-amber-500'
+              }`}
+            />
+            <span>{sheetState?.source === 'sheets' ? 'เชื่อมต่อชีตแล้ว' : 'โหมดทดสอบ'}</span>
+            <span>•</span>
+            <button
+              type="button"
+              onClick={loadData}
+              disabled={loading}
+              className="inline-flex items-center gap-1 text-slate-600 underline-offset-2 hover:underline"
+            >
+              <RefreshCw className={`h-3 w-3 ${loading ? 'animate-spin' : ''}`} />
+              รีเฟรช
+            </button>
+          </div>
         </div>
         {/* Sync Error Alert */}
         {syncError && (
@@ -851,16 +874,6 @@ export function App() {
                   )}
                 </div>
               )}
-
-              {/* Always-visible Contact Admin action */}
-              <button
-                type="button"
-                onClick={() => setContactOpen(true)}
-                className="mt-4 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 active:scale-[0.99]"
-              >
-                <MessageCircleWarning className="h-4 w-4 shrink-0" />
-                <span className="whitespace-nowrap">ข้อมูลบนป้ายไม่ถูกต้อง? ติดต่อแอดมิน</span>
-              </button>
             </form>
           </section>
 
@@ -1031,135 +1044,148 @@ export function App() {
           </section>
         </div>
 
-        {/* Footer */}
-        <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 pt-4 text-xs text-slate-500">
-          <div>COMCAMP 25TH • สาขาวิชาวิทยาการคอมพิวเตอร์ มหาวิทยาลัยแม่โจ้</div>
+        {/* Footer (discreet admin lock link tucked neatly here, clear of bottom-right FAB) */}
+        <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 pt-4 text-xs text-slate-500 sm:pr-40">
+          <div>COMCAMP 25TH • วิทยาการคอมพิวเตอร์ ม.แม่โจ้</div>
           <div className="flex items-center gap-3">
             {sheetState?.lastSyncedAt && (
-              <span>ซิงค์ล่าสุด: {formatThaiTime(sheetState.lastSyncedAt)}</span>
+              <span className="hidden sm:inline">อัปเดต: {formatThaiTime(sheetState.lastSyncedAt)}</span>
             )}
             <a
               href={BACKUP_SHEET_URL}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 text-slate-600 hover:text-slate-900 hover:underline"
+              className="inline-flex items-center gap-1 hover:text-slate-800 hover:underline"
             >
-              ชีตสำรองรายชื่อ <ExternalLink className="h-3 w-3" />
+              ชีตสำรอง <ExternalLink className="h-3 w-3" />
             </a>
+            <button
+              type="button"
+              onClick={() => {
+                setAdminFeedback(null)
+                setScriptUrlInput(getAppsScriptUrl())
+                setAdminOpen(true)
+              }}
+              className="inline-flex items-center gap-1 text-slate-400 transition hover:text-slate-700"
+              aria-label="จัดการระบบ"
+            >
+              <Lock className="h-3 w-3" />
+              <span>แอดมิน</span>
+            </button>
           </div>
         </footer>
       </main>
 
-      {/* Floating Mobile Quick-Jump Pill */}
+      {/* Mobile Quick-Jump Pill (anchored bottom-left so it never overlaps Contact FAB) */}
       {selectedStaff && (
         <a
           href="#badge-preview-section"
-          className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-slate-900 px-4 py-2.5 text-xs font-bold text-white shadow-lg ring-1 ring-white/15 transition active:scale-95 lg:hidden"
+          className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3.5 py-2.5 text-xs font-bold text-white shadow-lg ring-1 ring-white/10 transition active:scale-95 lg:hidden"
         >
-          <span>ดูตัวอย่างป้ายทั้ง 5 แบบ</span>
+          <span>ดูป้ายทั้ง 5 แบบ</span>
           <ArrowDown className="h-3.5 w-3.5" />
         </a>
       )}
 
-      {/* Contact Admin Modal (Bottom sheet on mobile) */}
-      {contactOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-xs sm:items-center sm:p-4"
-          onClick={() => setContactOpen(false)}
-        >
-          <div
-            className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-slate-200 bg-white p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-2xl sm:p-6"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-200 sm:hidden" />
-            <div className="mb-4 flex items-start justify-between gap-3">
+      {/* Floating Bottom-Right Contact Admin Popup & Trigger */}
+      <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 flex flex-col items-end gap-2.5">
+        {contactOpen && (
+          <div className="w-[calc(100vw-2rem)] max-w-[340px] rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl">
+            <div className="mb-3 flex items-start justify-between gap-2">
               <div>
-                <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
-                  <MessageCircleWarning className="h-5 w-5 text-rose-600" />
-                  ติดต่อแอดมินเพื่อแจ้งแก้ไขข้อมูล
+                <h3 className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
+                  <MessageCircleWarning className="h-4 w-4 text-rose-600" />
+                  ติดต่อแอดมิน
                 </h3>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  คัดลอกข้อความด้านล่าง แล้วทักแชท Facebook หรือไดเร็ก IG แจ้งแอดมินได้เลย
+                <p className="mt-0.5 text-[11px] text-slate-500">
+                  ชื่อจริงหรือชั้นปีผิด? แจ้งได้ทั้ง 2 ช่องทางนี้
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setContactOpen(false)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-                aria-label="ปิดหน้าต่าง"
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                aria-label="ปิดหน้าต่างติดต่อแอดมิน"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               {CONTACTS.map((c) => (
                 <a
                   key={c.id}
                   href={c.href}
                   target="_blank"
                   rel="noreferrer"
-                  className={`flex min-h-[58px] items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 transition active:scale-[0.99] ${c.accent}`}
+                  className={`flex min-h-[52px] items-center justify-between gap-2.5 rounded-xl border px-3 py-2 transition active:scale-[0.99] ${c.accent}`}
                 >
-                  <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex min-w-0 items-center gap-2.5">
                     <BrandIcon id={c.id} />
                     <div className="min-w-0">
-                      <div className="text-sm font-bold text-slate-900">{c.label}</div>
-                      <div className="truncate text-xs text-slate-600">{c.sub}</div>
+                      <div className="text-xs font-bold text-slate-900">{c.label}</div>
+                      <div className="truncate text-[11px] text-slate-500">{c.sub}</div>
                     </div>
                   </div>
-                  <div className="flex shrink-0 items-center gap-1 text-xs font-semibold">
-                    <span className="hidden sm:inline">{c.value}</span>
-                    <ExternalLink className="h-4 w-4" />
-                  </div>
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                 </a>
               ))}
             </div>
 
-            <div className="mt-4">
-              <div className="mb-1.5 flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-700">ข้อความแจ้งแก้ไข (อัตโนมัติ)</span>
-                <button
-                  type="button"
-                  onClick={handleCopyReport}
-                  className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-slate-900 px-3 py-1 text-xs font-semibold text-white hover:bg-slate-800 active:scale-95"
-                >
-                  {copiedReport ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
-                  {copiedReport ? 'คัดลอกแล้ว!' : 'คัดลอกข้อความ'}
-                </button>
-              </div>
-              <textarea
-                readOnly
-                rows={7}
-                value={reportText}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 font-mono-badge text-xs text-slate-700 outline-none"
-              />
+            <div className="mt-3 border-t border-slate-100 pt-3">
+              <button
+                type="button"
+                onClick={handleCopyReport}
+                className="flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800 active:scale-[0.99]"
+              >
+                {copiedReport ? (
+                  <Check className="h-3.5 w-3.5 text-emerald-400" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
+                {copiedReport ? 'คัดลอกข้อความแจ้งแก้ไขแล้ว' : 'คัดลอกข้อความแจ้งแก้ไข'}
+              </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Admin Settings Modal (Bottom sheet on mobile) */}
+        <button
+          type="button"
+          onClick={() => setContactOpen((v) => !v)}
+          className="inline-flex h-11 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 text-xs font-bold text-slate-900 shadow-lg transition hover:bg-slate-50 active:scale-95"
+          aria-expanded={contactOpen}
+          aria-label="ติดต่อแอดมิน"
+        >
+          {contactOpen ? (
+            <>
+              <X className="h-4 w-4" />
+              <span>ปิด</span>
+            </>
+          ) : (
+            <>
+              <MessageCircle className="h-4 w-4 text-rose-600" />
+              <span>ติดต่อแอดมิน</span>
+            </>
+          )}
+        </button>
+      </div>
+
+      {/* Admin Modal (PIN gate first -> minimal uncluttered controls after unlock) */}
       {adminOpen && (
         <div
           className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-xs sm:items-center sm:p-4"
           onClick={() => setAdminOpen(false)}
         >
           <div
-            className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl border border-slate-200 bg-white p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-2xl sm:p-6"
+            className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-slate-200 bg-white p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-2xl sm:p-6"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-200 sm:hidden" />
-            <div className="mb-4 flex items-start justify-between gap-3">
-              <div>
-                <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
-                  <ShieldCheck className="h-5 w-5 text-slate-900" />
-                  จัดการระบบ (สำหรับแอดมิน)
-                </h3>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  เปิด/ปิดการรับแก้ไขชื่อเล่น • เชื่อมต่อ Google Sheets • ส่งออก CSV สำรองข้อมูล
-                </p>
-              </div>
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
+                <ShieldCheck className="h-5 w-5 text-slate-900" />
+                {adminUnlocked ? 'แอดมิน' : 'ยืนยันสิทธิ์แอดมิน'}
+              </h3>
               <button
                 type="button"
                 onClick={() => setAdminOpen(false)}
@@ -1170,184 +1196,196 @@ export function App() {
               </button>
             </div>
 
-            {/* Stats Overview */}
-            <div className="mb-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <div className="mb-2 flex items-center justify-between text-sm">
-                <span className="font-bold text-slate-900">ความคืบหน้าการกรอกชื่อเล่น</span>
-                <span className="font-bold text-slate-900">
-                  {totalFilled} / {staffList.length} คน (
-                  {staffList.length ? Math.round((totalFilled / staffList.length) * 100) : 0}%)
-                </span>
-              </div>
-              <div className="mb-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
-                <div
-                  className="h-full rounded-full bg-emerald-500 transition-all"
-                  style={{
-                    width: `${staffList.length ? (totalFilled / staffList.length) * 100 : 0}%`,
-                  }}
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {ROLES.map((r) => {
-                  const s = roleCounts[r.key] ?? { total: 0, filled: 0 }
-                  return (
-                    <div
-                      key={r.key}
-                      className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs"
-                    >
-                      <span className="flex items-center gap-1.5 truncate font-medium text-slate-700">
-                        <span
-                          className="h-2 w-2 shrink-0 rounded-full"
-                          style={{ backgroundColor: r.colorHex }}
-                        />
-                        {r.labelTH}
-                      </span>
-                      <span className="font-bold text-slate-900">
-                        {s.filled}/{s.total}
-                      </span>
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
-
-            {/* System Lock Controls */}
-            <div className="mb-5 rounded-xl border border-slate-200 p-4">
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <div className="text-sm font-bold text-slate-900">สถานะระบบรับแก้ไขชื่อเล่น</div>
-                <span
-                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                    isSystemOpen ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'
-                  }`}
-                >
-                  {isSystemOpen ? <LockOpen className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
-                  {isSystemOpen ? 'เปิดรับแก้ไขอยู่' : 'ปิดรับแก้ไขแล้ว'}
-                </span>
-              </div>
-
-              <div className="flex flex-col gap-2 sm:flex-row">
+            {!adminUnlocked ? (
+              <form onSubmit={handleUnlockAdmin} className="space-y-3">
+                <p className="text-xs text-slate-500">
+                  กรอกรหัสผ่านเพื่อเข้าใช้งานระบบจัดการและปริ้นป้าย
+                </p>
                 <input
                   type="password"
+                  autoFocus
                   value={adminPin}
-                  onChange={(e) => setAdminPin(e.target.value)}
-                  placeholder="รหัสผ่านแอดมิน (ค่าเริ่มต้น: comcamp25)"
-                  className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-base outline-none focus:border-slate-900 sm:text-sm"
-                />
-                {isSystemOpen ? (
-                  <button
-                    type="button"
-                    disabled={adminBusy}
-                    onClick={() => handleToggleLock(false)}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-red-600 px-4 py-2 text-xs font-bold text-white hover:bg-red-700 disabled:opacity-50"
-                  >
-                    <Lock className="h-3.5 w-3.5" />
-                    ปิดระบบทันที
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={adminBusy}
-                    onClick={() => handleToggleLock(true)}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
-                  >
-                    <LockOpen className="h-3.5 w-3.5" />
-                    เปิดระบบอีกครั้ง
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Google Sheets Apps Script Connection */}
-            <div className="mb-5 rounded-xl border border-slate-200 p-4">
-              <div className="mb-1 flex items-center gap-2 text-sm font-bold text-slate-900">
-                <Database className="h-4 w-4 text-slate-700" />
-                เชื่อมต่อ Google Sheets (Apps Script Web App URL)
-              </div>
-              <p className="mb-2.5 text-xs text-slate-500">
-                ชีตหลัก <a href={SOURCE_SHEET_URL} target="_blank" rel="noreferrer" className="underline">สตาฟงานComcamp</a> (อ่านอย่างเดียว) → ลิงก์เรียลไทม์ไป <a href={BACKUP_SHEET_URL} target="_blank" rel="noreferrer" className="underline">สำรองรายชื่อ</a> → เชื่อมเว็บด้วย Web App URL (ดูคู่มือใน <code>GOOGLE_SHEETS_SETUP.md</code>)
-              </p>
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <input
-                  type="url"
-                  value={scriptUrlInput}
-                  onChange={(e) => setScriptUrlInput(e.target.value)}
-                  placeholder="https://script.google.com/macros/s/.../exec"
-                  className="flex-1 rounded-lg border border-slate-200 px-3 py-2 font-mono-badge text-xs outline-none focus:border-slate-900"
-                />
-                <button
-                  type="button"
-                  onClick={handleSaveScriptUrl}
-                  className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800"
-                >
-                  บันทึกและซิงค์
-                </button>
-              </div>
-              {getAppsScriptUrl() && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setScriptUrlInput('')
-                    saveAppsScriptUrl('')
-                    setAdminFeedback({ type: 'ok', text: 'สลับกลับไปใช้โหมดทดสอบในเครื่องแล้ว' })
-                    loadData()
+                  onChange={(e) => {
+                    setAdminPin(e.target.value)
+                    if (adminFeedback) setAdminFeedback(null)
                   }}
-                  className="mt-2 text-xs text-slate-500 underline hover:text-slate-800"
-                >
-                  ล้าง URL และกลับไปโหมดทดสอบในเครื่อง
-                </button>
-              )}
-            </div>
-
-            {adminFeedback && (
-              <div
-                className={`mb-4 flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium ${
-                  adminFeedback.type === 'ok'
-                    ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                    : 'border-rose-200 bg-rose-50 text-rose-700'
-                }`}
-              >
-                {adminFeedback.type === 'ok' ? (
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                ) : (
-                  <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+                  placeholder="รหัสผ่านแอดมิน"
+                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-base outline-none focus:border-slate-900 sm:text-sm"
+                />
+                {adminFeedback && (
+                  <div className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+                    <AlertCircle className="h-4 w-4 shrink-0" />
+                    <span>{adminFeedback.text}</span>
+                  </div>
                 )}
-                <span>{adminFeedback.text}</span>
-              </div>
-            )}
-
-            {/* Print & Export Center */}
-            <div className="space-y-3 border-t border-slate-100 pt-4">
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-                <div className="mb-1 flex items-center gap-2 text-sm font-bold text-slate-900">
-                  <Printer className="h-4 w-4 text-slate-900" />
-                  บันทึกและปริ้นป้ายชื่อทุกคน (A4 • A6 • ZIP)
+                <button
+                  type="submit"
+                  disabled={adminBusy || !adminPin.trim()}
+                  className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-slate-800 disabled:opacity-50"
+                >
+                  {adminBusy ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      กำลังตรวจสอบ...
+                    </>
+                  ) : (
+                    <>
+                      <LockOpen className="h-4 w-4" />
+                      เข้าสู่ระบบ
+                    </>
+                  )}
+                </button>
+              </form>
+            ) : (
+              <div className="space-y-4">
+                {/* Compact Progress */}
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between text-xs font-semibold text-slate-700">
+                    <span>กรอกชื่อเล่นแล้ว</span>
+                    <span className="text-slate-900">
+                      {totalFilled} / {staffList.length} คน
+                    </span>
+                  </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div
+                      className="h-full rounded-full bg-slate-900 transition-all"
+                      style={{
+                        width: `${staffList.length ? (totalFilled / staffList.length) * 100 : 0}%`,
+                      }}
+                    />
+                  </div>
+                  <div className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+                    {ROLES.map((r) => {
+                      const s = roleCounts[r.key] ?? { total: 0, filled: 0 }
+                      return (
+                        <div key={r.key} className="flex items-center justify-between py-0.5">
+                          <span className="flex items-center gap-1.5 text-slate-600">
+                            <span
+                              className="h-2 w-2 rounded-full"
+                              style={{ backgroundColor: r.colorHex }}
+                            />
+                            {r.labelTH}
+                          </span>
+                          <span className="font-semibold text-slate-900">
+                            {s.filled}/{s.total}
+                          </span>
+                        </div>
+                      )
+                    })}
+                  </div>
                 </div>
-                <p className="mb-3 text-xs text-slate-500">
-                  เลือกดีไซน์และฝ่ายได้ จัดหน้า <b>A4 (4 ป้าย/แผ่น พร้อมเส้นประตัด)</b> เพื่อเซฟเป็น PDF ปริ้นได้ทันที หรือโหลดเป็นไฟล์ <b>PNG 300 DPI (.zip)</b> แยกโฟลเดอร์ตามฝ่าย
-                </p>
-                <div className="flex flex-wrap gap-2">
+
+                {/* System Open / Close */}
+                <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                  <div className="text-xs">
+                    <div className="font-bold text-slate-900">รับแก้ไขชื่อเล่น</div>
+                    <div className={isSystemOpen ? 'text-emerald-600' : 'text-red-600'}>
+                      {isSystemOpen ? 'เปิดอยู่' : 'ปิดแล้ว'}
+                    </div>
+                  </div>
+                  {isSystemOpen ? (
+                    <button
+                      type="button"
+                      disabled={adminBusy}
+                      onClick={() => handleToggleLock(false)}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-red-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-red-700 disabled:opacity-50"
+                    >
+                      <Lock className="h-3.5 w-3.5" />
+                      ปิดระบบ
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={adminBusy}
+                      onClick={() => handleToggleLock(true)}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                    >
+                      <LockOpen className="h-3.5 w-3.5" />
+                      เปิดระบบ
+                    </button>
+                  )}
+                </div>
+
+                {/* Print & Export */}
+                <div className="flex gap-2 border-t border-slate-100 pt-4">
                   <button
                     type="button"
                     onClick={() => {
                       setAdminOpen(false)
                       setPrintOpen(true)
                     }}
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-slate-800 active:scale-[0.99]"
+                    className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800"
                   >
                     <Printer className="h-4 w-4" />
-                    เปิดศูนย์ปริ้น / โหลดป้ายทั้งหมด ({staffList.length} คน)
+                    ปริ้น / โหลดป้ายทั้งหมด
                   </button>
                   <button
                     type="button"
                     onClick={() => exportStaffCsv(staffList)}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-800 hover:bg-slate-50"
+                    className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-800 hover:bg-slate-50"
                   >
                     <Download className="h-4 w-4" />
-                    Export CSV
+                    CSV
+                  </button>
+                </div>
+
+                {/* Collapsed Sheet Connection */}
+                <details className="border-t border-slate-100 pt-3">
+                  <summary className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 select-none">
+                    <Database className="h-3.5 w-3.5" />
+                    ตั้งค่า Apps Script URL
+                  </summary>
+                  <div className="mt-2.5 flex gap-2">
+                    <input
+                      type="url"
+                      value={scriptUrlInput}
+                      onChange={(e) => setScriptUrlInput(e.target.value)}
+                      placeholder="https://script.google.com/macros/s/.../exec"
+                      className="flex-1 rounded-lg border border-slate-200 px-2.5 py-1.5 font-mono-badge text-xs outline-none focus:border-slate-900"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleSaveScriptUrl}
+                      className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-800"
+                    >
+                      บันทึก
+                    </button>
+                  </div>
+                </details>
+
+                {adminFeedback && (
+                  <div
+                    className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium ${
+                      adminFeedback.type === 'ok'
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                        : 'border-rose-200 bg-rose-50 text-rose-700'
+                    }`}
+                  >
+                    {adminFeedback.type === 'ok' ? (
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                    ) : (
+                      <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+                    )}
+                    <span>{adminFeedback.text}</span>
+                  </div>
+                )}
+
+                <div className="flex justify-end border-t border-slate-100 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAdminUnlocked(false)
+                      setAdminPin('')
+                      setAdminFeedback(null)
+                    }}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-800"
+                  >
+                    <Lock className="h-3 w-3" />
+                    ล็อกแอดมิน
                   </button>
                 </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       )}

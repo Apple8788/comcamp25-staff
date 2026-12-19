@@ -231,6 +231,13 @@ function doPost(e) {
     const action = body.action || 'updateNickname';
     const { cfg } = getOrCreateConfig_();
 
+    if (action === 'verifyPin') {
+      if (cleanStr_(body.pin) !== cfg.adminPin) {
+        return jsonOut_({ ok: false, error: 'รหัสแอดมินไม่ถูกต้อง' });
+      }
+      return jsonOut_({ ok: true, isOpen: cfg.isOpen });
+    }
+
     if (action === 'toggleLock') {
       if (cleanStr_(body.pin) !== cfg.adminPin) {
         return jsonOut_({ ok: false, error: 'รหัสแอดมินไม่ถูกต้อง' });
