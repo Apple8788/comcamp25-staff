@@ -233,9 +233,9 @@ export function PrintCenter({
         <div className="sticky top-0 z-10 border-b border-slate-200 bg-white px-4 py-3 shadow-xs sm:px-6">
           <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-                <Printer className="h-5 w-5 text-slate-900" />
-                ศูนย์บันทึก & ปริ้นป้ายสตาฟ (A6 / A4)
+              <h2 className="flex items-center gap-2 text-base font-bold text-stone-900">
+                <Printer className="h-5 w-5 text-stone-900" />
+                ปริ้นป้ายทั้งหมด (A4 / A6)
               </h2>
               <p className="text-xs text-slate-500">
                 เลือกอยู่ <span className="font-bold text-slate-900">{filteredStaff.length}</span> ป้าย
@@ -443,10 +443,10 @@ export function PrintCenter({
           )}
 
           {/* Print Tip */}
-          <div className="mx-auto mt-2.5 flex max-w-[1440px] flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500">
+          <div className="mx-auto mt-2.5 flex max-w-[1440px] flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-stone-500">
             <span>
               <Download className="mr-1 inline h-3 w-3" />
-              เคล็ดลับตอนกด <b>ปริ้น / Save as PDF</b>: ตั้ง <b>Margins = None</b>, <b>Scale = 100%</b>, และเปิด <b>Background graphics</b> เพื่อให้สีพื้นและโลโก้ครบ 100%
+              ก่อนปริ้น / Save as PDF: ตั้ง <b>Margins = None</b>, <b>Scale = 100%</b>, เปิด <b>Background graphics</b>
             </span>
           </div>
         </div>

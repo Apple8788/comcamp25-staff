@@ -40,12 +40,12 @@ import {
 import type { BadgeDesignId, SheetState, StaffRecord } from './types'
 
 const BADGE_DESIGNS: { id: BadgeDesignId; label: string; shortLabel: string; desc: string }[] = [
-  { id: 'basic', label: 'แบบที่ 1 Basic', shortLabel: '#1', desc: 'แถบสีด้านบนเรียบง่าย' },
-  { id: 'rich', label: 'แบบที่ 2 Rich', shortLabel: '#2', desc: 'หัวเฉียง ลายน้ำ 25 บาร์โค้ด' },
-  { id: 'altticket', label: 'แบบที่ 3 Alt Ticket', shortLabel: '#3', desc: 'สันสีแนวตั้ง รอยปรุตั๋ว' },
-  { id: 'cleanbold', label: 'แบบที่ 4 Clean Bold', shortLabel: '#4', desc: 'กรอบสี 4 ด้าน ถาด QR' },
-  { id: 'nightpass', label: 'แบบที่ 5 Dark', shortLabel: '#5', desc: 'พื้นเข้ม เรียบ คมชัด' },
-  { id: 'swissgrid', label: 'แบบที่ 6 Swiss Grid', shortLabel: '#6', desc: 'กริดกระดาษอุ่น • 4 QR' },
+  { id: 'basic', label: 'แบบ 1 Basic', shortLabel: '#1', desc: 'แถบสีด้านบน โล่ง อ่านง่าย' },
+  { id: 'rich', label: 'แบบ 2 Rich', shortLabel: '#2', desc: 'หัวเฉียง ลายน้ำ 25' },
+  { id: 'altticket', label: 'แบบ 3 Ticket', shortLabel: '#3', desc: 'สันข้าง กระดาษครีม รอยปรุ' },
+  { id: 'cleanbold', label: 'แบบ 4 Bold', shortLabel: '#4', desc: 'ชื่อใหญ่สุด แถบสีบน-ล่าง' },
+  { id: 'nightpass', label: 'แบบ 5 Dark', shortLabel: '#5', desc: 'พื้นดำด้าน พิมพ์เคลือบด้าน' },
+  { id: 'swissgrid', label: 'แบบ 6 Grid', shortLabel: '#6', desc: 'กริดกระดาษอุ่น ชื่อกึ่งกลาง' },
 ]
 
 const CONTACTS = [
@@ -396,9 +396,9 @@ export function App() {
 
   return (
     <>
-    <div className="no-print min-h-screen bg-slate-50 text-slate-900">
+    <div className="no-print min-h-screen bg-[#F3F0EA] text-stone-900">
       {/* Desktop Top Bar (hidden on mobile — mobile uses centered logo below) */}
-      <header className="sticky top-0 z-30 hidden border-b border-slate-200 bg-white/95 backdrop-blur-sm sm:block">
+      <header className="sticky top-0 z-30 hidden border-b border-stone-200/90 bg-[#F3F0EA]/95 backdrop-blur-sm sm:block">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-6 py-3">
           <div className="flex min-w-0 items-center gap-3">
             <img
@@ -408,8 +408,8 @@ export function App() {
             />
             <div className="h-5 w-px shrink-0 bg-slate-200" />
             <div className="min-w-0 leading-tight">
-              <div className="font-thai truncate text-sm font-bold text-slate-900 md:text-base">
-                ระบบใส่ชื่อเล่นป้ายสตาฟ
+              <div className="font-thai truncate text-sm font-bold text-stone-900 md:text-base">
+                กรอกชื่อเล่นป้ายสตาฟ
               </div>
             </div>
           </div>
@@ -459,8 +459,8 @@ export function App() {
             alt="COMCAMP 25TH"
             className="h-8 w-auto object-contain"
           />
-          <h1 className="font-thai mt-2.5 text-base font-bold text-slate-900">
-            ระบบใส่ชื่อเล่นป้ายสตาฟ
+          <h1 className="font-thai mt-2.5 text-base font-bold text-stone-900">
+            กรอกชื่อเล่นป้ายสตาฟ
           </h1>
           <div className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
             <span
@@ -522,24 +522,22 @@ export function App() {
         )}
 
         {/* Two-column Workspace */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[430px_1fr] lg:items-start">
-          {/* LEFT: 4-Step Selection & Nickname Editor */}
-          <section className="space-y-4">
-            {/* Step 1: Role */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-              <div className="mb-3 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-white">
-                    1
-                  </span>
-                  <h2 className="text-sm font-bold text-slate-900">เลือกตำแหน่งสตาฟ (ฝ่าย)</h2>
-                </div>
-                <span className="text-xs text-slate-500">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[416px_1fr] lg:items-start">
+          {/* LEFT: Single Unified Form Sheet (clean hairline dividers, no AI card-stack) */}
+          <section className="rounded-lg border border-stone-300/80 bg-white">
+            {/* Step 01: Role */}
+            <div className="p-4 sm:p-5">
+              <div className="mb-3 flex items-baseline justify-between">
+                <h2 className="text-sm font-bold text-stone-900">
+                  <span className="font-mono-badge mr-1.5 text-xs font-medium text-stone-400">01</span>
+                  เลือกฝ่าย
+                </h2>
+                <span className="text-xs text-stone-500">
                   กรอกแล้ว {totalFilled}/{staffList.length}
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
+              <div className="grid grid-cols-1 gap-1.5 min-[360px]:grid-cols-2">
                 {ROLES.map((r) => {
                   const active = selectedRole === r.key
                   const stats = roleCounts[r.key] ?? { total: 0, filled: 0 }
@@ -548,22 +546,22 @@ export function App() {
                       key={r.key}
                       type="button"
                       onClick={() => handleSelectRole(r.key)}
-                      className={`group flex min-h-[46px] items-center justify-between rounded-xl border px-3 py-2.5 text-left transition active:scale-[0.98] ${
+                      className={`group flex min-h-[42px] items-center justify-between rounded-md border px-3 py-2 text-left transition active:scale-[0.98] ${
                         active
-                          ? 'border-slate-900 bg-slate-900 text-white shadow-sm'
-                          : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50'
+                          ? 'border-stone-900 bg-stone-900 text-white'
+                          : 'border-stone-200 bg-white text-stone-800 hover:border-stone-400 hover:bg-stone-50'
                       }`}
                     >
                       <div className="flex min-w-0 items-center gap-2">
                         <span
-                          className="h-3 w-3 shrink-0 rounded-full ring-1 ring-black/10"
+                          className="h-2.5 w-2.5 shrink-0 rounded-sm"
                           style={{ backgroundColor: r.colorHex }}
                         />
                         <span className="truncate text-sm font-semibold">{r.labelTH}</span>
                       </div>
                       <span
                         className={`ml-1 shrink-0 text-[11px] font-medium ${
-                          active ? 'text-slate-300' : 'text-slate-400'
+                          active ? 'text-stone-300' : 'text-stone-400'
                         }`}
                       >
                         {stats.filled}/{stats.total}
@@ -574,27 +572,17 @@ export function App() {
               </div>
             </div>
 
-            {/* Step 2: Year */}
-            <div
-              className={`rounded-2xl border bg-white p-4 shadow-xs transition sm:p-5 ${
-                selectedRole ? 'border-slate-200' : 'border-slate-100 opacity-60'
-              }`}
-            >
-              <div className="mb-3 flex items-center gap-2">
-                <span
-                  className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
-                    selectedRole ? 'bg-slate-900 text-white' : 'bg-slate-200 text-slate-500'
-                  }`}
-                >
-                  2
-                </span>
-                <h2 className="text-sm font-bold text-slate-900">เลือกชั้นปี</h2>
-              </div>
+            {/* Step 02: Year */}
+            <div className={`border-t border-stone-200 p-4 sm:p-5 ${selectedRole ? '' : 'opacity-50'}`}>
+              <h2 className="mb-3 text-sm font-bold text-stone-900">
+                <span className="font-mono-badge mr-1.5 text-xs font-medium text-stone-400">02</span>
+                ชั้นปี
+              </h2>
 
               {!selectedRole ? (
-                <p className="text-xs text-slate-500">กรุณาเลือกฝ่ายในขั้นตอนที่ 1 ก่อน</p>
+                <p className="text-xs text-stone-500">เลือกฝ่ายก่อน</p>
               ) : (
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-1.5">
                   {yearsForRole.map((yr) => {
                     const active = selectedYear === yr
                     const count = staffList.filter(
@@ -606,23 +594,17 @@ export function App() {
                         key={yr}
                         type="button"
                         onClick={() => handleSelectYear(yr)}
-                        className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition active:scale-[0.98] ${
+                        className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-semibold transition active:scale-[0.98] ${
                           active
-                            ? 'border-slate-900 bg-slate-900 text-white shadow-sm'
+                            ? 'border-stone-900 bg-stone-900 text-white'
                             : isUnusualYear
                               ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
-                              : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50'
+                              : 'border-stone-200 bg-white text-stone-800 hover:border-stone-400 hover:bg-stone-50'
                         }`}
                       >
-                        <span>{yr === '?' ? 'ไม่ระบุปี' : `ปี ${yr}`}</span>
-                        <span
-                          className={`rounded-full px-1.5 py-0.5 text-[10px] ${
-                            active
-                              ? 'bg-white/20 text-white'
-                              : 'bg-slate-100 text-slate-500'
-                          }`}
-                        >
-                          {count} คน
+                        <span>{yr === '?' ? 'ไม่ระบุ' : `ปี ${yr}`}</span>
+                        <span className={`text-[11px] font-normal ${active ? 'text-stone-300' : 'text-stone-400'}`}>
+                          ({count})
                         </span>
                       </button>
                     )
@@ -631,42 +613,32 @@ export function App() {
               )}
             </div>
 
-            {/* Step 3: Full Name */}
-            <div
-              className={`rounded-2xl border bg-white p-4 shadow-xs transition sm:p-5 ${
-                selectedYear ? 'border-slate-200' : 'border-slate-100 opacity-60'
-              }`}
-            >
-              <div className="mb-3 flex items-center gap-2">
-                <span
-                  className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
-                    selectedYear ? 'bg-slate-900 text-white' : 'bg-slate-200 text-slate-500'
-                  }`}
-                >
-                  3
-                </span>
-                <h2 className="text-sm font-bold text-slate-900">เลือกชื่อของตัวเอง</h2>
-              </div>
+            {/* Step 03: Full Name */}
+            <div className={`border-t border-stone-200 p-4 sm:p-5 ${selectedYear ? '' : 'opacity-50'}`}>
+              <h2 className="mb-3 text-sm font-bold text-stone-900">
+                <span className="font-mono-badge mr-1.5 text-xs font-medium text-stone-400">03</span>
+                ชื่อ-นามสกุล
+              </h2>
 
               {!selectedYear ? (
-                <p className="text-xs text-slate-500">กรุณาเลือกชั้นปีในขั้นตอนที่ 2 ก่อน</p>
+                <p className="text-xs text-stone-500">เลือกชั้นปีก่อน</p>
               ) : (
                 <div className="space-y-2.5">
                   <div className="relative">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
                     <input
                       type="text"
                       value={nameSearch}
                       onChange={(e) => setNameSearch(e.target.value)}
-                      placeholder="ค้นหาชื่อ-นามสกุล หรือรหัสนักศึกษา..."
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-base text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-400 focus:bg-white sm:py-2 sm:text-sm"
+                      placeholder="ค้นหาชื่อหรือรหัส..."
+                      className="w-full rounded-md border border-stone-200 bg-stone-50 py-2 pl-9 pr-3 text-base text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-stone-500 focus:bg-white sm:text-sm"
                     />
                   </div>
 
-                  <div className="max-h-56 space-y-1.5 overflow-y-auto pr-1">
+                  <div className="max-h-56 divide-y divide-stone-100 overflow-y-auto rounded-md border border-stone-200">
                     {staffInRoleAndYear.length === 0 ? (
-                      <div className="rounded-xl border border-dashed border-slate-200 px-3 py-5 text-center text-xs text-slate-500">
-                        ไม่พบรายชื่อที่ค้นหา
+                      <div className="px-3 py-5 text-center text-xs text-stone-500">
+                        ไม่พบรายชื่อ
                       </div>
                     ) : (
                       staffInRoleAndYear.map((person) => {
@@ -677,10 +649,10 @@ export function App() {
                             key={person.id}
                             type="button"
                             onClick={() => handleSelectStaff(person)}
-                            className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left transition ${
+                            className={`flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left transition ${
                               active
-                                ? 'border-slate-900 bg-slate-900 text-white shadow-xs'
-                                : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+                                ? 'bg-stone-900 text-white'
+                                : 'bg-white hover:bg-stone-50'
                             }`}
                           >
                             <div className="min-w-0">
@@ -688,7 +660,7 @@ export function App() {
                               {person.studentId && (
                                 <div
                                   className={`font-mono-badge text-[11px] ${
-                                    active ? 'text-slate-300' : 'text-slate-400'
+                                    active ? 'text-stone-300' : 'text-stone-400'
                                   }`}
                                 >
                                   {person.studentId}
@@ -696,14 +668,14 @@ export function App() {
                               )}
                             </div>
                             <span
-                              className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                              className={`shrink-0 text-xs font-medium ${
                                 hasNick
                                   ? active
-                                    ? 'bg-emerald-400/20 text-emerald-200'
-                                    : 'bg-emerald-50 text-emerald-700'
+                                    ? 'text-emerald-300'
+                                    : 'text-emerald-700'
                                   : active
-                                    ? 'bg-white/15 text-slate-200'
-                                    : 'bg-slate-100 text-slate-500'
+                                    ? 'text-stone-400'
+                                    : 'text-stone-400'
                               }`}
                             >
                               {hasNick ? person.nickname : 'ยังไม่กรอก'}
@@ -717,30 +689,20 @@ export function App() {
               )}
             </div>
 
-            {/* Step 4: Nickname Editor (ONLY nickname editable) */}
+            {/* Step 04: Nickname Editor (ONLY nickname editable) */}
             <form
               onSubmit={handleSaveNickname}
-              className={`rounded-2xl border bg-white p-4 shadow-xs transition sm:p-5 ${
-                selectedStaff ? 'border-slate-200 ring-1 ring-slate-900/5' : 'border-slate-100 opacity-60'
-              }`}
+              className={`border-t border-stone-200 p-4 sm:p-5 ${selectedStaff ? '' : 'opacity-50'}`}
             >
               <div className="mb-3 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
-                      selectedStaff ? 'bg-slate-900 text-white' : 'bg-slate-200 text-slate-500'
-                    }`}
-                  >
-                    4
-                  </span>
-                  <h2 className="text-sm font-bold text-slate-900">กรอกชื่อเล่นบนป้าย</h2>
-                </div>
+                <h2 className="text-sm font-bold text-stone-900">
+                  <span className="font-mono-badge mr-1.5 text-xs font-medium text-stone-400">04</span>
+                  ชื่อเล่นบนป้าย
+                </h2>
                 {selectedStaff && (
                   <span
-                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                      isSystemOpen
-                        ? 'bg-emerald-50 text-emerald-700'
-                        : 'bg-red-50 text-red-700'
+                    className={`inline-flex items-center gap-1 text-[11px] font-medium ${
+                      isSystemOpen ? 'text-emerald-700' : 'text-red-600'
                     }`}
                   >
                     {isSystemOpen ? (
@@ -749,7 +711,7 @@ export function App() {
                       </>
                     ) : (
                       <>
-                        <Lock className="h-3 w-3" /> ปิดระบบแล้ว
+                        <Lock className="h-3 w-3" /> ปิดรับแก้แล้ว
                       </>
                     )}
                   </span>
@@ -757,55 +719,28 @@ export function App() {
               </div>
 
               {!selectedStaff ? (
-                <p className="text-xs text-slate-500">
-                  เลือกชื่อของคุณในขั้นตอนที่ 3 ระบบจะใส่ชื่อจริงและชั้นปีให้อัตโนมัติ
-                </p>
+                <p className="text-xs text-stone-500">เลือกชื่อก่อน แล้วพิมพ์ชื่อเล่นได้เลย</p>
               ) : (
                 <div className="space-y-3">
-                  {/* Read-only auto-filled fields */}
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                    <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
-                      <Lock className="h-3 w-3" />
-                      ข้อมูลจากชีตอัตโนมัติ (แก้ไขเองไม่ได้)
-                    </div>
-                    <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div className="col-span-2">
-                        <div className="text-slate-400">ชื่อ-นามสกุล</div>
-                        <div className="font-semibold text-slate-900">{selectedStaff.fullName}</div>
-                      </div>
-                      <div>
-                        <div className="text-slate-400">ฝ่าย</div>
-                        <div className="inline-flex items-center gap-1.5 font-semibold text-slate-900">
-                          <span
-                            className="h-2 w-2 rounded-full"
-                            style={{ backgroundColor: previewRoleMeta.colorHex }}
-                          />
-                          {selectedStaff.role}
-                        </div>
-                      </div>
-                      <div>
-                        <div className="text-slate-400">ชั้นปี</div>
-                        <div
-                          className={`font-semibold ${
-                            !['1', '2', '3', '4'].includes(selectedStaff.year)
-                              ? 'text-amber-700'
-                              : 'text-slate-900'
-                          }`}
-                        >
-                          {selectedStaff.year === '?' ? 'ไม่ระบุ' : `ชั้นปีที่ ${selectedStaff.year}`}
-                          {!['1', '2', '3', '4'].includes(selectedStaff.year) && ' (ตรวจสอบ!)'}
-                        </div>
-                      </div>
+                  <div className="rounded-md bg-stone-50 px-3 py-2.5 text-xs text-stone-600">
+                    <div className="font-semibold text-stone-900">{selectedStaff.fullName}</div>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-stone-500">
+                      <span>{selectedStaff.role}</span>
+                      <span>•</span>
+                      <span className={!['1', '2', '3', '4'].includes(selectedStaff.year) ? 'font-semibold text-amber-700' : ''}>
+                        {selectedStaff.year === '?' ? 'ไม่ระบุชั้นปี' : `ชั้นปีที่ ${selectedStaff.year}`}
+                      </span>
+                      <span className="text-stone-400">(แก้จากชีต)</span>
                     </div>
                   </div>
 
                   {/* Editable nickname */}
                   <div>
                     <div className="mb-1.5 flex items-center justify-between">
-                      <label htmlFor="nickname-input" className="text-xs font-semibold text-slate-700">
-                        ชื่อเล่นที่แสดงบนป้าย (แก้ไขได้เฉพาะช่องนี้)
+                      <label htmlFor="nickname-input" className="text-xs font-medium text-stone-600">
+                        ชื่อเล่น
                       </label>
-                      <span className="text-[11px] text-slate-400">
+                      <span className="text-[11px] text-stone-400">
                         {[...nicknameDraft].length}/24
                       </span>
                     </div>
@@ -819,11 +754,11 @@ export function App() {
                         setNicknameDraft(e.target.value)
                         if (saveMessage) setSaveMessage(null)
                       }}
-                      placeholder="เช่น พี่ต้น, พี่มายด์, กัส"
-                      className="w-full rounded-xl border-2 border-slate-200 bg-white px-3.5 py-2.5 text-lg font-bold text-slate-900 outline-none transition placeholder:font-normal placeholder:text-slate-300 focus:border-slate-900 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+                      placeholder="เช่น ต้น, มายด์, กัส"
+                      className="w-full rounded-md border border-stone-300 bg-white px-3.5 py-2.5 text-lg font-bold text-stone-900 outline-none transition placeholder:font-normal placeholder:text-stone-300 focus:border-stone-900 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-500"
                     />
-                    <p className="mt-1 text-[11px] text-slate-500">
-                      ตัวอย่างป้ายทั้ง 6 แบบจะอัปเดตทันทีตามที่พิมพ์ • กลับมาแก้ใหม่ได้ตลอดจนกว่าแอดมินจะปิดระบบ
+                    <p className="mt-1 text-[11px] text-stone-500">
+                      พิมพ์แล้วป้ายทั้ง 6 แบบจะอัปเดตทันที กลับมาแก้ได้จนกว่าแอดมินจะปิดระบบ
                     </p>
                   </div>
 
@@ -878,8 +813,8 @@ export function App() {
             </form>
           </section>
 
-          {/* RIGHT: All 5 Live Photoshop-Matched Badge Designs */}
-          <section id="badge-preview-section" className="scroll-mt-20 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs sm:p-5">
+          {/* RIGHT: All 6 Badge Designs */}
+          <section id="badge-preview-section" className="scroll-mt-20 rounded-lg border border-stone-300/80 bg-white p-3.5 sm:p-5">
             {/* Preview Toolbar */}
             <div className="mb-4 flex flex-col gap-3 border-b border-slate-100 pb-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
               <div>
@@ -929,7 +864,8 @@ export function App() {
                     }`}
                   >
                     <Grid2x2 className="h-3.5 w-3.5" />
-                    ทั้ง 6 แบบ
+                    <span className="sm:hidden">ทั้งหมด</span>
+                    <span className="hidden sm:inline">ทั้ง 6 แบบ</span>
                   </button>
                   {BADGE_DESIGNS.map((d) => (
                     <button
