@@ -3,8 +3,32 @@ import type { StaffRecord } from '../types'
 
 export interface CoordinatorContact {
   fullName: string
+  shortName: string
   fb: string
   year: string
+}
+
+function stripThaiPrefix(name: string): string {
+  return name
+    .trim()
+    .replace(/^(นางสาว|น\.ส\.|นาย|นาง)\s*/u, '')
+    .trim()
+}
+
+function normalizeFbDisplay(fb: string): string {
+  const cleaned = fb.trim()
+  if (!cleaned) return ''
+  return cleaned
+    .split(/\s+/)
+    .map((word) => {
+      if (!word) return word
+      // Capitalize first letter of all-lowercase English tokens (e.g. "pimpapak" -> "Pimpapak")
+      if (/^[a-z]/.test(word) && word === word.toLowerCase()) {
+        return word[0].toUpperCase() + word.slice(1)
+      }
+      return word
+    })
+    .join(' ')
 }
 
 /**
@@ -22,13 +46,13 @@ export function getCoordinatorsForYear(
   return source
     .filter((s) => s.role === 'ประสานงาน' && s.year?.trim() === cleanYear)
     .sort((a, b) => a.fullName.localeCompare(b.fullName, 'th'))
-    .map((s) => ({
-      fullName: s.fullName.trim(),
-      fb: (s.contact || '').trim(),
-      year: s.year.trim(),
-    }))
-}
-
-export function formatCoordinatorLine(c: CoordinatorContact): string {
-  return c.fb ? `${c.fullName}  FB: ${c.fb}` : c.fullName
+    .map((s) => {
+      const fullName = s.fullName.trim()
+      return {
+        fullName,
+        shortName: stripThaiPrefix(fullName),
+        fb: normalizeFbDisplay(s.contact || ''),
+        year: s.year.trim(),
+      }
+    })
 }

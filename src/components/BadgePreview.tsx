@@ -16,6 +16,24 @@ export interface BadgePreviewProps {
   canvasRef?: RefObject<HTMLDivElement | null>
 }
 
+function FbMonoIcon({ size = 18, color = '#18181B', glyphColor = '#FFFFFF' }: { size?: number; color?: string; glyphColor?: string }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      className="shrink-0"
+      aria-hidden="true"
+    >
+      <rect x="0" y="0" width="24" height="24" rx="5" fill={color} />
+      <path
+        d="M15.12 5.32H17V2.14A26.11 26.11 0 0 0 14.26 2c-2.72 0-4.58 1.66-4.58 4.7v2.62H6.61v3.56h3.07V22h3.68v-9.12h3.06l.46-3.56h-3.52V7.05c0-1.05.29-1.73 1.76-1.73Z"
+        fill={glyphColor}
+      />
+    </svg>
+  )
+}
+
 function CoordinatorBlock({
   coordinators,
   year,
@@ -23,57 +41,61 @@ function CoordinatorBlock({
   top,
   maxWidth = 1072,
   labelColor = '#71717A',
-  nameColor = '#3F3F46',
+  nameColor = '#18181B',
   fbColor = '#52525B',
-  fontSize = 21,
-  align = 'left',
+  iconBg = '#18181B',
+  iconGlyph = '#FFFFFF',
+  fontSize = 23,
 }: {
   coordinators: CoordinatorContact[]
   year: string
-  left?: number
-  right?: number
+  left: number
   top: number
   maxWidth?: number
   labelColor?: string
   nameColor?: string
   fbColor?: string
+  iconBg?: string
+  iconGlyph?: string
   fontSize?: number
-  align?: 'left' | 'right'
 }) {
   const yearLabel = year && year !== '?' ? `ติดต่อประสานงาน (ปี ${year})` : 'ติดต่อประสานงาน'
+  const isTwoCol = coordinators.length >= 2
+
   return (
-    <div
-      className={`font-thai absolute ${align === 'right' ? 'text-right' : 'text-left'}`}
-      style={{
-        left: align === 'left' ? left : undefined,
-        right: align === 'right' ? 80 : undefined,
-        top,
-        width: maxWidth,
-      }}
-    >
+    <div className="font-thai absolute text-left" style={{ left, top, width: maxWidth }}>
       <div
-        className="font-semibold leading-tight"
-        style={{ fontSize: fontSize - 3, color: labelColor }}
+        className="font-medium leading-tight"
+        style={{ fontSize: fontSize - 5, color: labelColor }}
       >
         {yearLabel}
       </div>
       {coordinators.length === 0 ? (
-        <div className="mt-[4px] leading-snug" style={{ fontSize, color: nameColor }}>
+        <div className="mt-[6px] leading-snug" style={{ fontSize: fontSize - 2, color: fbColor }}>
           กรุณาเลือกชั้นปีเพื่อแสดงผู้ประสานงาน
         </div>
       ) : (
-        <div className="mt-[4px] space-y-[3px]">
+        <div
+          className={`mt-[8px] grid gap-x-[32px] gap-y-[6px] ${isTwoCol ? 'grid-cols-2' : 'grid-cols-1'}`}
+        >
           {coordinators.map((c) => (
-            <div
-              key={`${c.fullName}-${c.fb}`}
-              className="whitespace-nowrap leading-snug"
-              style={{ fontSize, color: nameColor }}
-            >
-              <span className="font-medium">{c.fullName}</span>
+            <div key={`${c.fullName}-${c.fb}`} className="min-w-0">
+              <div
+                className="truncate font-semibold leading-tight"
+                style={{ fontSize, color: nameColor }}
+              >
+                {c.shortName}
+              </div>
               {c.fb && (
-                <span className="ml-[10px] font-normal" style={{ color: fbColor }}>
-                  FB: {c.fb}
-                </span>
+                <div className="mt-[4px] flex items-center gap-[8px]">
+                  <FbMonoIcon size={Math.max(15, fontSize - 5)} color={iconBg} glyphColor={iconGlyph} />
+                  <span
+                    className="truncate leading-tight"
+                    style={{ fontSize: fontSize - 4, color: fbColor }}
+                  >
+                    {c.fb}
+                  </span>
+                </div>
               )}
             </div>
           ))}
@@ -349,7 +371,7 @@ export function BadgePreview({
               left={84}
               top={1016}
               maxWidth={1072}
-              fontSize={21}
+              fontSize={23}
             />
 
             <div className="absolute left-[84px] top-[1138px] h-[2px] w-[1072px] bg-[#E4E4E7]" />
@@ -436,7 +458,7 @@ export function BadgePreview({
               left={84}
               top={1016}
               maxWidth={1072}
-              fontSize={21}
+              fontSize={23}
             />
 
             <div className="absolute left-[84px] top-[1138px] h-[2px] w-[1072px] bg-[#E4E4E7]" />
@@ -531,11 +553,12 @@ export function BadgePreview({
               year={year}
               left={312}
               top={908}
-              maxWidth={868}
+              maxWidth={860}
               labelColor="#78716C"
-              nameColor="#292524"
+              nameColor="#1C1917"
               fbColor="#57534E"
-              fontSize={20}
+              iconBg="#1C1917"
+              fontSize={22}
             />
 
             <div className="absolute left-[278px] right-[36px] top-[1028px] border-t-[3px] border-dashed border-[#A8A29E]" />
@@ -606,7 +629,7 @@ export function BadgePreview({
               left={80}
               top={988}
               maxWidth={1080}
-              fontSize={21}
+              fontSize={23}
             />
 
             <div className="absolute inset-x-0 top-[1110px] h-[560px] border-t-[2px] border-[#D4D4D8] bg-[#F4F3EF]">
@@ -690,9 +713,11 @@ export function BadgePreview({
               top={998}
               maxWidth={1072}
               labelColor="#A1A1AA"
-              nameColor="#F4F4F5"
+              nameColor="#FFFFFF"
               fbColor="#A1A1AA"
-              fontSize={21}
+              iconBg="#E4E4E7"
+              iconGlyph="#141518"
+              fontSize={23}
             />
 
             <div className="absolute inset-x-0 bottom-0 top-[1126px] bg-white">
@@ -807,23 +832,36 @@ export function BadgePreview({
 
             <QrGrid2x2 startX={48} startY={1058} cellW={572} cellH={255} qrSize={194} lineHex="#D4D4D8" />
 
-            <div className="absolute left-[80px] right-[80px] top-[1568px] flex h-[120px] items-center justify-between gap-[20px]">
+            <div className="absolute left-[80px] right-[80px] top-[1568px] flex h-[120px] items-center justify-between gap-[24px]">
               <SealsRow size={48} />
-              <div className="text-right">
-                <div className="font-thai text-[18px] font-semibold text-[#27272A]">
+              <div className="min-w-0 flex-1 text-right">
+                <div className="font-thai text-[17px] font-medium text-[#71717A]">
                   คณะวิทยาศาสตร์ ม.แม่โจ้
                   {year && year !== '?' ? ` • ประสานงาน (ปี ${year})` : ' • ติดต่อประสานงาน'}
                 </div>
                 {coordinators.length === 0 ? (
-                  <div className="font-thai mt-[4px] text-[17px] text-[#71717A]">
+                  <div className="font-thai mt-[6px] text-[17px] text-[#71717A]">
                     กรุณาเลือกชั้นปีเพื่อแสดงผู้ประสานงาน
                   </div>
                 ) : (
-                  <div className="font-thai mt-[4px] space-y-[2px]">
+                  <div
+                    className={`font-thai mt-[6px] inline-grid gap-x-[28px] gap-y-[4px] text-left ${
+                      coordinators.length >= 2 ? 'grid-cols-2' : 'grid-cols-1'
+                    }`}
+                  >
                     {coordinators.map((c) => (
-                      <div key={`${c.fullName}-${c.fb}`} className="whitespace-nowrap text-[17px] leading-snug text-[#3F3F46]">
-                        <span className="font-medium">{c.fullName}</span>
-                        {c.fb && <span className="ml-[8px] text-[#71717A]">FB: {c.fb}</span>}
+                      <div key={`${c.fullName}-${c.fb}`} className="min-w-0">
+                        <div className="truncate text-[19px] font-semibold leading-tight text-[#111111]">
+                          {c.shortName}
+                        </div>
+                        {c.fb && (
+                          <div className="mt-[3px] flex items-center gap-[6px]">
+                            <FbMonoIcon size={15} color="#18181B" glyphColor="#EFECE6" />
+                            <span className="truncate text-[16px] leading-tight text-[#52525B]">
+                              {c.fb}
+                            </span>
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
