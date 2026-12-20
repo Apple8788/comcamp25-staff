@@ -481,6 +481,7 @@ export function PrintCenter({
                               fullName={rec.fullName}
                               year={rec.year}
                               nickname={rec.nickname}
+                              staffList={staff}
                               showPunchGuide={showPunchGuide}
                               flat
                               fixedScale={A6_PRINT_SCALE}
@@ -517,6 +518,7 @@ export function PrintCenter({
                             fullName={rec.fullName}
                             year={rec.year}
                             nickname={rec.nickname}
+                            staffList={staff}
                             showPunchGuide={showPunchGuide}
                             flat
                             fixedScale={A6_PRINT_SCALE}
@@ -551,6 +553,7 @@ export function PrintCenter({
                       fullName={rec.fullName}
                       year={rec.year}
                       nickname={rec.nickname}
+                      staffList={staff}
                       showPunchGuide={showPunchGuide}
                       flat
                       fixedScale={A6_PRINT_SCALE}
@@ -577,6 +580,7 @@ export function PrintCenter({
                   fullName={rec.fullName}
                   year={rec.year}
                   nickname={rec.nickname}
+                  staffList={staff}
                   showPunchGuide={showPunchGuide}
                   flat
                   fixedScale={A6_PRINT_SCALE}
@@ -598,6 +602,7 @@ export function PrintCenter({
             fullName={captureTarget.fullName}
             year={captureTarget.year}
             nickname={captureTarget.nickname}
+            staffList={staff}
             showPunchGuide={showPunchGuide}
             flat
             fixedScale={1}

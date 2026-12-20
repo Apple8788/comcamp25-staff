@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
+import { getCoordinatorsForYear, type CoordinatorContact } from '../data/coordinators'
 import { getRoleMeta } from '../data/roles'
-import type { BadgeDesignId } from '../types'
+import type { BadgeDesignId, StaffRecord } from '../types'
 
 export interface BadgePreviewProps {
   design: BadgeDesignId
@@ -8,10 +9,78 @@ export interface BadgePreviewProps {
   fullName: string
   year: string
   nickname: string
+  staffList?: StaffRecord[]
   showPunchGuide?: boolean
   flat?: boolean
   fixedScale?: number
   canvasRef?: RefObject<HTMLDivElement | null>
+}
+
+function CoordinatorBlock({
+  coordinators,
+  year,
+  left,
+  top,
+  maxWidth = 1072,
+  labelColor = '#71717A',
+  nameColor = '#3F3F46',
+  fbColor = '#52525B',
+  fontSize = 21,
+  align = 'left',
+}: {
+  coordinators: CoordinatorContact[]
+  year: string
+  left?: number
+  right?: number
+  top: number
+  maxWidth?: number
+  labelColor?: string
+  nameColor?: string
+  fbColor?: string
+  fontSize?: number
+  align?: 'left' | 'right'
+}) {
+  const yearLabel = year && year !== '?' ? `ติดต่อประสานงาน (ปี ${year})` : 'ติดต่อประสานงาน'
+  return (
+    <div
+      className={`font-thai absolute ${align === 'right' ? 'text-right' : 'text-left'}`}
+      style={{
+        left: align === 'left' ? left : undefined,
+        right: align === 'right' ? 80 : undefined,
+        top,
+        width: maxWidth,
+      }}
+    >
+      <div
+        className="font-semibold leading-tight"
+        style={{ fontSize: fontSize - 3, color: labelColor }}
+      >
+        {yearLabel}
+      </div>
+      {coordinators.length === 0 ? (
+        <div className="mt-[4px] leading-snug" style={{ fontSize, color: nameColor }}>
+          กรุณาเลือกชั้นปีเพื่อแสดงผู้ประสานงาน
+        </div>
+      ) : (
+        <div className="mt-[4px] space-y-[3px]">
+          {coordinators.map((c) => (
+            <div
+              key={`${c.fullName}-${c.fb}`}
+              className="whitespace-nowrap leading-snug"
+              style={{ fontSize, color: nameColor }}
+            >
+              <span className="font-medium">{c.fullName}</span>
+              {c.fb && (
+                <span className="ml-[10px] font-normal" style={{ color: fbColor }}>
+                  FB: {c.fb}
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
 }
 
 const CAMP_DATE = '5–7 ก.พ. 2570'
@@ -157,6 +226,7 @@ export function BadgePreview({
   fullName,
   year,
   nickname,
+  staffList,
   showPunchGuide = true,
   flat = false,
   fixedScale,
@@ -188,6 +258,7 @@ export function BadgePreview({
   const logoSrc = meta.lightBanner ? '/assets/logo-black.png' : '/assets/logo-white.png'
   const isStudioDark = meta.colorHex === '#09090B'
   const roleShortTitle = meta.titleText
+  const coordinators = getCoordinatorsForYear(staffList, year)
 
   const bgMap: Record<BadgeDesignId, string> = {
     basic: '#FAFAFA',
@@ -271,10 +342,15 @@ export function BadgePreview({
             <div className="font-thai absolute left-[78px] top-[888px] max-w-[1088px] overflow-visible whitespace-nowrap px-[6px] pb-[10px] pt-[16px] text-[46px] font-semibold leading-[1.4] text-[#0F172A]">
               {displayName}
             </div>
-            <div className="font-thai absolute left-[84px] top-[974px] text-[28px] text-[#52525B]">{displayYear}</div>
-            <div className="font-thai absolute left-[84px] top-[1024px] text-[25px] text-[#71717A]">
-              โทร. 08X-XXX-XXXX (หัวหน้าฝ่าย)
-            </div>
+            <div className="font-thai absolute left-[84px] top-[964px] text-[27px] text-[#52525B]">{displayYear}</div>
+            <CoordinatorBlock
+              coordinators={coordinators}
+              year={year}
+              left={84}
+              top={1016}
+              maxWidth={1072}
+              fontSize={21}
+            />
 
             <div className="absolute left-[84px] top-[1138px] h-[2px] w-[1072px] bg-[#E4E4E7]" />
             <div className="font-thai absolute left-[84px] top-[1168px] text-[24px] font-semibold text-[#27272A]">
@@ -353,10 +429,15 @@ export function BadgePreview({
             <div className="font-thai absolute left-[78px] top-[888px] max-w-[1088px] overflow-visible whitespace-nowrap px-[6px] pb-[10px] pt-[16px] text-[46px] font-semibold leading-[1.4] text-[#0F172A]">
               {displayName}
             </div>
-            <div className="font-thai absolute left-[84px] top-[974px] text-[28px] text-[#52525B]">{displayYear}</div>
-            <div className="font-thai absolute left-[84px] top-[1024px] text-[25px] text-[#71717A]">
-              โทร. 08X-XXX-XXXX (หัวหน้าฝ่าย)
-            </div>
+            <div className="font-thai absolute left-[84px] top-[964px] text-[27px] text-[#52525B]">{displayYear}</div>
+            <CoordinatorBlock
+              coordinators={coordinators}
+              year={year}
+              left={84}
+              top={1016}
+              maxWidth={1072}
+              fontSize={21}
+            />
 
             <div className="absolute left-[84px] top-[1138px] h-[2px] w-[1072px] bg-[#E4E4E7]" />
             <div className="font-thai absolute left-[84px] top-[1168px] text-[24px] font-semibold text-[#27272A]">
@@ -444,10 +525,18 @@ export function BadgePreview({
             <div className="font-thai absolute left-[306px] top-[784px] max-w-[876px] overflow-visible whitespace-nowrap px-[6px] pb-[10px] pt-[16px] text-[42px] font-semibold leading-[1.4] text-[#0F172A]">
               {displayName}
             </div>
-            <div className="font-thai absolute left-[312px] top-[868px] text-[26px] text-[#57534E]">{displayYear}</div>
-            <div className="font-thai absolute left-[312px] top-[918px] text-[24px] text-[#78716C]">
-              โทร. 08X-XXX-XXXX (หัวหน้าฝ่าย)
-            </div>
+            <div className="font-thai absolute left-[312px] top-[856px] text-[26px] text-[#57534E]">{displayYear}</div>
+            <CoordinatorBlock
+              coordinators={coordinators}
+              year={year}
+              left={312}
+              top={908}
+              maxWidth={868}
+              labelColor="#78716C"
+              nameColor="#292524"
+              fbColor="#57534E"
+              fontSize={20}
+            />
 
             <div className="absolute left-[278px] right-[36px] top-[1028px] border-t-[3px] border-dashed border-[#A8A29E]" />
             <div className="font-thai absolute left-[312px] top-[1060px] text-[22px] font-semibold text-[#292524]">
@@ -510,10 +599,15 @@ export function BadgePreview({
             <div className="font-thai absolute left-[74px] top-[860px] max-w-[1092px] overflow-visible whitespace-nowrap px-[6px] pb-[10px] pt-[16px] text-[46px] font-semibold leading-[1.4] text-[#0F172A]">
               {displayName}
             </div>
-            <div className="font-thai absolute left-[80px] top-[946px] text-[28px] text-[#52525B]">{displayYear}</div>
-            <div className="font-thai absolute left-[80px] top-[996px] text-[25px] text-[#71717A]">
-              โทร. 08X-XXX-XXXX (หัวหน้าฝ่าย)
-            </div>
+            <div className="font-thai absolute left-[80px] top-[936px] text-[27px] text-[#52525B]">{displayYear}</div>
+            <CoordinatorBlock
+              coordinators={coordinators}
+              year={year}
+              left={80}
+              top={988}
+              maxWidth={1080}
+              fontSize={21}
+            />
 
             <div className="absolute inset-x-0 top-[1110px] h-[560px] border-t-[2px] border-[#D4D4D8] bg-[#F4F3EF]">
               <div className="font-thai absolute left-[80px] top-[40px] text-[24px] font-semibold text-[#27272A]">
@@ -588,10 +682,18 @@ export function BadgePreview({
             <div className="font-thai absolute left-[78px] top-[870px] max-w-[1088px] overflow-visible whitespace-nowrap px-[6px] pb-[10px] pt-[16px] text-[46px] font-semibold leading-[1.4] text-white">
               {displayName}
             </div>
-            <div className="font-thai absolute left-[84px] top-[956px] text-[28px] text-[#D4D4D8]">{displayYear}</div>
-            <div className="font-thai absolute left-[84px] top-[1008px] text-[25px] text-[#A1A1AA]">
-              โทร. 08X-XXX-XXXX (หัวหน้าฝ่าย)
-            </div>
+            <div className="font-thai absolute left-[84px] top-[946px] text-[27px] text-[#D4D4D8]">{displayYear}</div>
+            <CoordinatorBlock
+              coordinators={coordinators}
+              year={year}
+              left={84}
+              top={998}
+              maxWidth={1072}
+              labelColor="#A1A1AA"
+              nameColor="#F4F4F5"
+              fbColor="#A1A1AA"
+              fontSize={21}
+            />
 
             <div className="absolute inset-x-0 bottom-0 top-[1126px] bg-white">
               <div
@@ -705,13 +807,27 @@ export function BadgePreview({
 
             <QrGrid2x2 startX={48} startY={1058} cellW={572} cellH={255} qrSize={194} lineHex="#D4D4D8" />
 
-            <div className="absolute left-[80px] right-[80px] top-[1568px] flex h-[120px] items-center justify-between">
-              <SealsRow size={50} />
+            <div className="absolute left-[80px] right-[80px] top-[1568px] flex h-[120px] items-center justify-between gap-[20px]">
+              <SealsRow size={48} />
               <div className="text-right">
-                <div className="font-thai text-[20px] font-medium text-[#27272A]">คณะวิทยาศาสตร์ ม.แม่โจ้</div>
-                <div className="font-thai mt-[6px] text-[17px] text-[#71717A]">
-                  โทร. 08X-XXX-XXXX (หัวหน้าฝ่าย)
+                <div className="font-thai text-[18px] font-semibold text-[#27272A]">
+                  คณะวิทยาศาสตร์ ม.แม่โจ้
+                  {year && year !== '?' ? ` • ประสานงาน (ปี ${year})` : ' • ติดต่อประสานงาน'}
                 </div>
+                {coordinators.length === 0 ? (
+                  <div className="font-thai mt-[4px] text-[17px] text-[#71717A]">
+                    กรุณาเลือกชั้นปีเพื่อแสดงผู้ประสานงาน
+                  </div>
+                ) : (
+                  <div className="font-thai mt-[4px] space-y-[2px]">
+                    {coordinators.map((c) => (
+                      <div key={`${c.fullName}-${c.fb}`} className="whitespace-nowrap text-[17px] leading-snug text-[#3F3F46]">
+                        <span className="font-medium">{c.fullName}</span>
+                        {c.fb && <span className="ml-[8px] text-[#71717A]">FB: {c.fb}</span>}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 

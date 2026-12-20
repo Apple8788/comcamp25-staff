@@ -921,6 +921,7 @@ export function App() {
                         fullName={previewFullName}
                         year={previewYear}
                         nickname={previewNick}
+                        staffList={staffList}
                         showPunchGuide={showPunchGuide}
                       />
                     </button>
@@ -969,6 +970,7 @@ export function App() {
                     fullName={previewFullName}
                     year={previewYear}
                     nickname={previewNick}
+                    staffList={staffList}
                     showPunchGuide={showPunchGuide}
                   />
                 </div>
@@ -1337,6 +1339,7 @@ export function App() {
           fullName={previewFullName}
           year={previewYear}
           nickname={previewNick}
+          staffList={staffList}
           showPunchGuide={showPunchGuide}
           flat
           fixedScale={1}
