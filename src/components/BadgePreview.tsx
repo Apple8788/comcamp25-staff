@@ -258,9 +258,9 @@ export function BadgePreview({
               ชื่อเล่น
             </div>
             <div
-              className="font-thai absolute left-[80px] top-[600px] max-w-[1080px] truncate font-bold leading-[1.2]"
+              className="font-thai absolute left-[64px] top-[548px] max-w-[1112px] overflow-visible whitespace-nowrap px-[16px] pb-[20px] pt-[52px] font-bold leading-[1.45]"
               style={{
-                fontSize: getNicknameFontPx(displayNick, 176),
+                fontSize: getNicknameFontPx(displayNick, 172),
                 color: isPlaceholderNick ? '#A1A1AA' : '#0F172A',
               }}
             >
@@ -268,7 +268,7 @@ export function BadgePreview({
             </div>
 
             <div className="absolute left-[84px] top-[868px] h-[2px] w-[1072px] bg-[#E4E4E7]" />
-            <div className="font-thai absolute left-[84px] top-[904px] max-w-[1072px] truncate text-[46px] font-semibold text-[#0F172A]">
+            <div className="font-thai absolute left-[78px] top-[888px] max-w-[1088px] overflow-visible whitespace-nowrap px-[6px] pb-[10px] pt-[16px] text-[46px] font-semibold leading-[1.4] text-[#0F172A]">
               {displayName}
             </div>
             <div className="font-thai absolute left-[84px] top-[974px] text-[28px] text-[#52525B]">{displayYear}</div>
@@ -336,9 +336,9 @@ export function BadgePreview({
               ชื่อเล่น
             </div>
             <div
-              className="font-thai absolute left-[80px] top-[614px] max-w-[1070px] truncate font-bold leading-[1.2]"
+              className="font-thai absolute left-[64px] top-[562px] max-w-[1112px] overflow-visible whitespace-nowrap px-[16px] pb-[20px] pt-[52px] font-bold leading-[1.45]"
               style={{
-                fontSize: getNicknameFontPx(displayNick, 172),
+                fontSize: getNicknameFontPx(displayNick, 168),
                 color: isPlaceholderNick ? '#A1A1AA' : '#0F172A',
               }}
             >
@@ -350,7 +350,7 @@ export function BadgePreview({
               <div className="h-[2px] flex-1 bg-[#D4D4D8]" />
             </div>
 
-            <div className="font-thai absolute left-[84px] top-[904px] max-w-[1072px] truncate text-[46px] font-semibold text-[#0F172A]">
+            <div className="font-thai absolute left-[78px] top-[888px] max-w-[1088px] overflow-visible whitespace-nowrap px-[6px] pb-[10px] pt-[16px] text-[46px] font-semibold leading-[1.4] text-[#0F172A]">
               {displayName}
             </div>
             <div className="font-thai absolute left-[84px] top-[974px] text-[28px] text-[#52525B]">{displayYear}</div>
@@ -379,72 +379,83 @@ export function BadgePreview({
           </>
         )}
 
-        {/* ================= 03 ALT TICKET (Slim Spine + Centered Punch + Horizontal Thai!) ================= */}
+        {/* ================= 03 ALT TICKET (Signature Vertical Rotated Spine + 4 QRs) ================= */}
         {design === 'altticket' && (
           <>
-            <div className="absolute inset-y-0 left-0 w-[192px]" style={{ backgroundColor: meta.colorHex }}>
-              <div className="font-display absolute inset-x-0 top-[92px] text-center text-[78px] font-bold leading-none" style={{ color: meta.textHex }}>
+            <div className="absolute inset-y-0 left-0 w-[256px]" style={{ backgroundColor: meta.colorHex }}>
+              <div className="font-display absolute inset-x-0 top-[90px] text-center text-[82px] font-bold leading-none" style={{ color: meta.textHex }}>
                 {meta.num}
               </div>
-              <div className="absolute left-[48px] top-[186px] h-[3px] w-[96px]" style={{ backgroundColor: meta.subTextHex, opacity: 0.65 }} />
-              <div className="font-display absolute inset-x-0 top-[210px] text-center text-[24px] font-bold tracking-[0.06em]" style={{ color: meta.subTextHex }}>
+              <div className="absolute left-[48px] top-[188px] h-[3px] w-[160px]" style={{ backgroundColor: meta.subTextHex, opacity: 0.65 }} />
+              <div className="font-display absolute inset-x-0 top-[210px] text-center text-[22px] font-bold tracking-[0.06em]" style={{ color: meta.subTextHex }}>
                 STAFF
               </div>
-              <div className="font-display absolute inset-x-0 top-[1616px] text-center text-[30px] font-bold" style={{ color: meta.textHex }}>
+
+              {/* Signature rotated vertical role title on the spine */}
+              <div className="absolute inset-x-0 top-[880px] flex -translate-y-1/2 items-center justify-center">
+                <div
+                  className={`whitespace-nowrap font-bold leading-none ${meta.titleFont === 'display' ? 'font-display text-[110px]' : 'font-thai text-[96px]'}`}
+                  style={{ color: meta.textHex, transform: 'rotate(-90deg)' }}
+                >
+                  {roleShortTitle}
+                </div>
+              </div>
+
+              <div className="font-display absolute inset-x-0 top-[1616px] text-center text-[28px] font-bold" style={{ color: meta.textHex }}>
                 25TH
               </div>
             </div>
 
-            <div className="absolute bottom-0 left-[192px] right-0 h-[22px]" style={{ backgroundColor: meta.colorHex }} />
+            <div className="absolute bottom-0 left-[256px] right-0 h-[22px]" style={{ backgroundColor: meta.colorHex }} />
 
             <img
               key="b3-black"
               src="/assets/logo-black.png"
               alt="COMCAMP 25TH"
-              className="absolute left-[248px] top-[128px] h-[48px] w-auto object-contain"
+              className="absolute left-[312px] top-[128px] h-[48px] w-auto object-contain"
             />
             <div className="font-thai absolute right-[68px] top-[138px] text-[21px] font-semibold text-[#52525B]">
               {CAMP_DATE}
             </div>
-            <div className="absolute left-[248px] right-[68px] top-[212px] h-[2px] bg-[#D6D3D1]" />
+            <div className="absolute left-[312px] right-[68px] top-[212px] h-[2px] bg-[#D6D3D1]" />
 
-            <div className="font-thai absolute left-[248px] top-[266px] text-[21px] font-medium text-[#78716C]">ฝ่าย</div>
+            <div className="font-thai absolute left-[312px] top-[278px] text-[22px] font-medium text-[#78716C]">ฝ่าย</div>
             <div
-              className={`absolute left-[244px] top-[308px] font-bold leading-none ${meta.titleFont === 'display' ? 'font-display text-[114px]' : 'font-thai text-[96px]'}`}
-              style={{ color: meta.titleColorOnLight }}
+              className="font-thai absolute left-[312px] top-[318px] font-bold leading-[1.3]"
+              style={{ fontSize: 52, color: meta.titleColorOnLight }}
             >
               {roleShortTitle}
             </div>
 
-            <div className="font-thai absolute left-[248px] top-[472px] text-[21px] font-medium text-[#78716C]">
+            <div className="font-thai absolute left-[312px] top-[446px] text-[22px] font-medium text-[#78716C]">
               ชื่อเล่น
             </div>
             <div
-              className="font-thai absolute left-[244px] top-[514px] max-w-[920px] truncate font-bold leading-[1.2]"
+              className="font-thai absolute left-[292px] top-[442px] max-w-[900px] overflow-visible whitespace-nowrap px-[16px] pb-[20px] pt-[52px] font-bold leading-[1.45]"
               style={{
-                fontSize: getNicknameFontPx(displayNick, 166),
+                fontSize: getNicknameFontPx(displayNick, 162),
                 color: isPlaceholderNick ? '#A8A29E' : '#0F172A',
               }}
             >
               {displayNick}
             </div>
-            <div className="absolute left-[248px] right-[68px] top-[768px] h-[2px] bg-[#D6D3D1]" />
+            <div className="absolute left-[312px] right-[68px] top-[762px] h-[2px] bg-[#D6D3D1]" />
 
-            <div className="font-thai absolute left-[248px] top-[802px] max-w-[920px] truncate text-[43px] font-semibold text-[#0F172A]">
+            <div className="font-thai absolute left-[306px] top-[784px] max-w-[876px] overflow-visible whitespace-nowrap px-[6px] pb-[10px] pt-[16px] text-[42px] font-semibold leading-[1.4] text-[#0F172A]">
               {displayName}
             </div>
-            <div className="font-thai absolute left-[248px] top-[870px] text-[26px] text-[#57534E]">{displayYear}</div>
-            <div className="font-thai absolute left-[248px] top-[920px] text-[24px] text-[#78716C]">
+            <div className="font-thai absolute left-[312px] top-[868px] text-[26px] text-[#57534E]">{displayYear}</div>
+            <div className="font-thai absolute left-[312px] top-[918px] text-[24px] text-[#78716C]">
               โทร. 08X-XXX-XXXX (หัวหน้าฝ่าย)
             </div>
 
-            <div className="absolute left-[214px] right-[40px] top-[1028px] border-t-[3px] border-dashed border-[#A8A29E]" />
-            <div className="font-thai absolute left-[248px] top-[1060px] text-[22px] font-semibold text-[#292524]">
+            <div className="absolute left-[278px] right-[36px] top-[1028px] border-t-[3px] border-dashed border-[#A8A29E]" />
+            <div className="font-thai absolute left-[312px] top-[1060px] text-[22px] font-semibold text-[#292524]">
               ติดตามข่าวสารและเพจสาขา
             </div>
-            <QrGrid2x2 startX={224} startY={1106} cellW={488} cellH={220} qrSize={168} lineHex="#E7E5E4" />
+            <QrGrid2x2 startX={288} startY={1106} cellW={452} cellH={220} qrSize={164} lineHex="#E7E5E4" />
 
-            <div className="absolute left-[248px] right-[68px] top-[1602px] flex items-center justify-between">
+            <div className="absolute left-[312px] right-[68px] top-[1602px] flex items-center justify-between">
               <SealsRow size={44} />
               <div className="font-thai text-[19px] font-medium text-[#57534E]">คณะวิทยาศาสตร์ ม.แม่โจ้</div>
             </div>
@@ -486,9 +497,9 @@ export function BadgePreview({
               ชื่อเล่น
             </div>
             <div
-              className="font-thai absolute left-[74px] top-[558px] max-w-[1086px] truncate font-bold leading-[1.2]"
+              className="font-thai absolute left-[60px] top-[508px] max-w-[1120px] overflow-visible whitespace-nowrap px-[16px] pb-[20px] pt-[52px] font-bold leading-[1.45]"
               style={{
-                fontSize: getNicknameFontPx(displayNick, 192),
+                fontSize: getNicknameFontPx(displayNick, 186),
                 color: isPlaceholderNick ? '#A1A1AA' : '#0F172A',
               }}
             >
@@ -496,7 +507,7 @@ export function BadgePreview({
             </div>
 
             <div className="absolute left-[80px] right-[80px] top-[840px] h-[2px] bg-[#E4E4E7]" />
-            <div className="font-thai absolute left-[80px] top-[876px] max-w-[1080px] truncate text-[46px] font-semibold text-[#0F172A]">
+            <div className="font-thai absolute left-[74px] top-[860px] max-w-[1092px] overflow-visible whitespace-nowrap px-[6px] pb-[10px] pt-[16px] text-[46px] font-semibold leading-[1.4] text-[#0F172A]">
               {displayName}
             </div>
             <div className="font-thai absolute left-[80px] top-[946px] text-[28px] text-[#52525B]">{displayYear}</div>
@@ -564,9 +575,9 @@ export function BadgePreview({
               ชื่อเล่น
             </div>
             <div
-              className="font-thai absolute left-[80px] top-[580px] max-w-[1080px] truncate font-bold leading-[1.2]"
+              className="font-thai absolute left-[64px] top-[528px] max-w-[1112px] overflow-visible whitespace-nowrap px-[16px] pb-[20px] pt-[52px] font-bold leading-[1.45]"
               style={{
-                fontSize: getNicknameFontPx(displayNick, 178),
+                fontSize: getNicknameFontPx(displayNick, 174),
                 color: isPlaceholderNick ? '#71717A' : '#FFFFFF',
               }}
             >
@@ -574,7 +585,7 @@ export function BadgePreview({
             </div>
 
             <div className="absolute left-[84px] right-[84px] top-[850px] h-[2px] bg-[#27272A]" />
-            <div className="font-thai absolute left-[84px] top-[886px] max-w-[1072px] truncate text-[46px] font-semibold text-white">
+            <div className="font-thai absolute left-[78px] top-[870px] max-w-[1088px] overflow-visible whitespace-nowrap px-[6px] pb-[10px] pt-[16px] text-[46px] font-semibold leading-[1.4] text-white">
               {displayName}
             </div>
             <div className="font-thai absolute left-[84px] top-[956px] text-[28px] text-[#D4D4D8]">{displayYear}</div>
@@ -651,13 +662,13 @@ export function BadgePreview({
               {roleShortTitle}
             </div>
 
-            <div className="font-thai absolute inset-x-[60px] top-[544px] text-center text-[22px] font-medium text-[#71717A]">
+            <div className="font-thai absolute inset-x-[60px] top-[540px] text-center text-[22px] font-medium text-[#71717A]">
               ชื่อเล่น
             </div>
             <div
-              className="font-thai absolute inset-x-[72px] top-[592px] truncate text-center font-bold leading-[1.2]"
+              className="font-thai absolute inset-x-[56px] top-[540px] overflow-visible whitespace-nowrap px-[20px] pb-[20px] pt-[52px] text-center font-bold leading-[1.45]"
               style={{
-                fontSize: getNicknameFontPx(displayNick, 170),
+                fontSize: getNicknameFontPx(displayNick, 166),
                 color: isPlaceholderNick ? '#A1A1AA' : '#111111',
               }}
             >
@@ -667,7 +678,7 @@ export function BadgePreview({
             <div className="font-thai absolute left-[80px] top-[848px] text-[18px] font-medium text-[#71717A]">
               ชื่อ-นามสกุล
             </div>
-            <div className="font-thai absolute left-[80px] top-[882px] max-w-[686px] truncate text-[38px] font-semibold text-[#111111]">
+            <div className="font-thai absolute left-[74px] top-[868px] max-w-[706px] overflow-visible whitespace-nowrap px-[6px] pb-[10px] pt-[14px] text-[38px] font-semibold leading-[1.4] text-[#111111]">
               {displayName}
             </div>
             <div className="font-thai absolute left-[80px] top-[938px] text-[20px] text-[#52525B]">
