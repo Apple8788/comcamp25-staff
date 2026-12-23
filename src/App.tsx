@@ -40,12 +40,16 @@ import {
 import type { BadgeDesignId, SheetState, StaffRecord } from './types'
 
 const BADGE_DESIGNS: { id: BadgeDesignId; label: string; shortLabel: string; desc: string }[] = [
-  { id: 'basic', label: 'แบบ 1 Basic', shortLabel: '#1', desc: 'แถบสีด้านบน โล่ง อ่านง่าย' },
-  { id: 'rich', label: 'แบบ 2 Rich', shortLabel: '#2', desc: 'หัวเฉียง ลายน้ำ 25' },
-  { id: 'altticket', label: 'แบบ 3 Ticket', shortLabel: '#3', desc: 'สันข้าง กระดาษครีม รอยปรุ' },
-  { id: 'cleanbold', label: 'แบบ 4 Bold', shortLabel: '#4', desc: 'ชื่อใหญ่สุด แถบสีบน-ล่าง' },
-  { id: 'nightpass', label: 'แบบ 5 Dark', shortLabel: '#5', desc: 'พื้นดำด้าน พิมพ์เคลือบด้าน' },
-  { id: 'swissgrid', label: 'แบบ 6 Grid', shortLabel: '#6', desc: 'กริดกระดาษอุ่น ชื่อกึ่งกลาง' },
+  { id: 'basic', label: 'แบบ 1 Classic', shortLabel: '#1', desc: 'หัวสีเต็มใบ ลาย 25TH การ์ด 3 QR' },
+  { id: 'rich', label: 'แบบ 2 Diagonal', shortLabel: '#2', desc: 'ตัดเฉียง แกนชิดซ้าย การ์ด 3 QR' },
+  { id: 'altticket', label: 'แบบ 3 Boarding Pass', shortLabel: '#3', desc: 'สันข้าง รอยปรุ หางตั๋ว 3 QR แนวนอน' },
+  { id: 'cleanbold', label: 'แบบ 4 Swiss Poster', shortLabel: '#4', desc: 'โปสเตอร์ตัวหนา ชื่อใหญ่สุด ท้ายสีเต็ม' },
+  { id: 'nightpass', label: 'แบบ 5 Noir', shortLabel: '#5', desc: 'ดำด้านทั้งใบ หัวคอนทราสต์ โลโก้ขาว' },
+  { id: 'swissgrid', label: 'แบบ 6 Archival Grid', shortLabel: '#6', desc: 'กริดกระดาษอุ่น บล็อก 25TH' },
+  { id: 'techid', label: 'แบบ 7 Mono Tech', shortLabel: '#7', desc: 'สไตล์งานเทค เรียบคม โมโนสเปซ' },
+  { id: 'magazine', label: 'แบบ 8 Magazine', shortLabel: '#8', desc: 'กรอบโปสเตอร์ 4 ด้าน ดัชนี 01–03' },
+  { id: 'splitribbon', label: 'แบบ 9 Dual Split', shortLabel: '#9', desc: 'แบ่งซ้ายชื่อเด่น ขวาแถบ 3 QR เต็มสูง' },
+  { id: 'collectorcard', label: 'แบบ 10 Collector Pass', shortLabel: '#10', desc: 'ไล่เฉดเข้ม ชื่อเปิดโล่ง ถาดขาวมน' },
 ]
 
 const CONTACTS = [
@@ -451,7 +455,7 @@ export function App() {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-[1440px] px-3.5 pb-24 pt-5 sm:px-6 sm:py-6 sm:pb-24">
+      <main className="mx-auto max-w-[1440px] px-3.5 pb-28 pt-5 sm:px-6 sm:pb-28 sm:pt-6">
         {/* Mobile Centered Logo Header (no navbar on phones) */}
         <div className="mb-5 flex flex-col items-center text-center sm:hidden">
           <img
@@ -523,8 +527,8 @@ export function App() {
 
         {/* Two-column Workspace */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[416px_1fr] lg:items-start">
-          {/* LEFT: Single Unified Form Sheet (clean hairline dividers, no AI card-stack) */}
-          <section className="rounded-lg border border-stone-300/80 bg-white">
+          {/* LEFT: Single Unified Form Sheet (sticky on desktop so no blank sidebar gap) */}
+          <section className="rounded-lg border border-stone-300/80 bg-white lg:sticky lg:top-[76px] lg:max-h-[calc(100vh-96px)] lg:overflow-y-auto">
             {/* Step 01: Role */}
             <div className="p-4 sm:p-5">
               <div className="mb-3 flex items-baseline justify-between">
@@ -758,7 +762,7 @@ export function App() {
                       className="w-full rounded-md border border-stone-300 bg-white px-3.5 py-2.5 text-lg font-bold text-stone-900 outline-none transition placeholder:font-normal placeholder:text-stone-300 focus:border-stone-900 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-500"
                     />
                     <p className="mt-1 text-[11px] text-stone-500">
-                      พิมพ์แล้วป้ายทั้ง 6 แบบจะอัปเดตทันที กลับมาแก้ได้จนกว่าแอดมินจะปิดระบบ
+                      พิมพ์แล้วป้ายทั้ง 10 แบบจะอัปเดตทันที กลับมาแก้ได้จนกว่าแอดมินจะปิดระบบ
                     </p>
                   </div>
 
@@ -813,13 +817,13 @@ export function App() {
             </form>
           </section>
 
-          {/* RIGHT: All 6 Badge Designs */}
+          {/* RIGHT: All 10 Badge Designs */}
           <section id="badge-preview-section" className="scroll-mt-20 rounded-lg border border-stone-300/80 bg-white p-3.5 sm:p-5">
             {/* Preview Toolbar */}
             <div className="mb-4 flex flex-col gap-3 border-b border-slate-100 pb-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
               <div>
                 <h2 className="flex flex-wrap items-center gap-2 text-sm font-bold text-slate-900 sm:text-base">
-                  ตัวอย่างป้ายสตาฟทั้ง 6 แบบ
+                  ตัวอย่างป้ายสตาฟทั้ง 10 แบบ
                   <span
                     className="rounded-full px-2 py-0.5 text-[11px] font-bold"
                     style={{
@@ -853,7 +857,7 @@ export function App() {
                   รูเจาะสายคล้อง
                 </label>
 
-                <div className="no-scrollbar flex max-w-full overflow-x-auto rounded-lg border border-slate-200 bg-slate-100 p-0.5">
+                <div className="no-scrollbar flex max-w-full overflow-x-auto rounded-lg border border-slate-200 bg-slate-100 p-0.5 sm:flex-wrap">
                   <button
                     type="button"
                     onClick={() => setViewMode('grid')}
@@ -865,7 +869,7 @@ export function App() {
                   >
                     <Grid2x2 className="h-3.5 w-3.5" />
                     <span className="sm:hidden">ทั้งหมด</span>
-                    <span className="hidden sm:inline">ทั้ง 6 แบบ</span>
+                    <span className="hidden sm:inline">ทั้ง 10 แบบ</span>
                   </button>
                   {BADGE_DESIGNS.map((d) => (
                     <button
@@ -959,7 +963,7 @@ export function App() {
                       className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                     >
                       <Grid2x2 className="h-3.5 w-3.5" />
-                      กลับดูครบ 6 แบบ
+                      กลับดูครบ 10 แบบ
                     </button>
                   </div>
                 </div>
@@ -1017,7 +1021,7 @@ export function App() {
           href="#badge-preview-section"
           className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3.5 py-2.5 text-xs font-bold text-white shadow-lg ring-1 ring-white/10 transition active:scale-95 lg:hidden"
         >
-          <span>ดูป้ายทั้ง 6 แบบ</span>
+          <span>ดูป้ายทั้ง 10 แบบ</span>
           <ArrowDown className="h-3.5 w-3.5" />
         </a>
       )}

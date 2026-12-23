@@ -5,8 +5,8 @@ import type { BadgeDesignId, StaffRecord } from '../types'
 export interface BadgePreviewProps {
   design: BadgeDesignId
   role: string
-  fullName: string
-  year: string
+  fullName?: string
+  year?: string
   nickname: string
   staffList?: StaffRecord[]
   showPunchGuide?: boolean
@@ -16,149 +16,133 @@ export interface BadgePreviewProps {
 }
 
 const ORG_FOOTER = 'สาขาวิชาวิทยาการคอมพิวเตอร์ คณะวิทยาศาสตร์ ม.แม่โจ้'
-
+const ORG_SHORT = 'วิทยาการคอมพิวเตอร์ ม.แม่โจ้'
 const CAMP_DATE = '5–7 ก.พ. 2570'
 
 const QRS = [
-  { src: '/assets/qr-4-comcamp.png', title: 'Comcamp', sub: 'เพจค่าย' },
-  { src: '/assets/qr-4-club.png', title: 'CSMJU Club', sub: 'ชมรมคอมฯ' },
-  { src: '/assets/qr-4-cs.png', title: 'CS MJU', sub: 'เพจสาขา' },
-  { src: '/assets/qr-4-studio.png', title: 'CSMJU Studio', sub: 'สตูดิโอ' },
+  { index: '01', slug: 'club', title: 'CSMJU Club', sub: 'ชมรมคอมฯ' },
+  { index: '02', slug: 'cs', title: 'CS MJU', sub: 'เพจสาขา' },
+  { index: '03', slug: 'studio', title: 'CSMJU Studio', sub: 'สตูดิโอ' },
 ] as const
 
-function SealsRow({ size = 48 }: { size?: number }) {
+function SealsRow({
+  size = 46,
+  mono = 'none',
+  gap = 18,
+}: {
+  size?: number
+  mono?: 'none' | 'white' | 'dark'
+  gap?: number
+}) {
+  // Note: seal PNGs are multi-color opaque crests, so avoid brightness-0 invert (which turns them into flat blobs).
+  // Use crisp natural detail on dark surfaces with a subtle lift, or subtle darkened tone if requested.
+  const filterClass =
+    mono === 'white'
+      ? 'brightness-110 contrast-105 opacity-95'
+      : mono === 'dark'
+        ? 'grayscale contrast-125 opacity-85'
+        : ''
+
   return (
-    <div className="flex items-center gap-[16px]">
-      <img src="/assets/seal-maejo.png" alt="Maejo University" style={{ height: size }} className="w-auto object-contain" />
-      <img src="/assets/seal-csmju.png" alt="CS MJU" style={{ height: Math.round(size * 0.9) }} className="w-auto object-contain" />
-      <img src="/assets/seal-studio.png" alt="CSMJU Studio" style={{ height: size }} className="w-auto object-contain" />
+    <div className="flex items-center" style={{ gap }}>
+      <img
+        src="/assets/seal-maejo.png"
+        alt="Maejo University"
+        style={{ height: size }}
+        className={`w-auto object-contain ${filterClass}`}
+        draggable={false}
+      />
+      <img
+        src="/assets/seal-csmju.png"
+        alt="CS MJU"
+        style={{ height: Math.round(size * 0.88) }}
+        className={`w-auto object-contain ${filterClass}`}
+        draggable={false}
+      />
+      <img
+        src="/assets/seal-studio.png"
+        alt="CSMJU Studio"
+        style={{ height: size }}
+        className={`w-auto object-contain ${filterClass}`}
+        draggable={false}
+      />
     </div>
   )
 }
 
-function QrRow4({
-  startX,
-  y,
-  totalW,
-  qrSize,
-  titleColor = '#0F172A',
-  subColor = '#71717A',
+function QrImage({
+  slug,
+  size,
+  variant = 'dark',
 }: {
-  startX: number
-  y: number
-  totalW: number
-  qrSize: number
-  titleColor?: string
-  subColor?: string
+  slug: 'club' | 'cs' | 'studio'
+  size: number
+  variant?: 'dark' | 'light'
 }) {
   return (
-    <div className="absolute flex items-start justify-between" style={{ left: startX, top: y, width: totalW }}>
-      {QRS.map((q) => (
-        <div key={q.title} className="flex flex-col items-center" style={{ width: qrSize }}>
-          <div
-            className="flex items-center justify-center border border-[#E4E4E7] bg-white p-[3px]"
-            style={{ width: qrSize, height: qrSize }}
-          >
-            <img
-              src={q.src}
-              alt={q.title}
-              className="h-full w-full object-contain"
-              style={{ imageRendering: 'pixelated' }}
-              draggable={false}
-            />
-          </div>
-          <div
-            className="font-display mt-[14px] whitespace-nowrap text-[22px] font-bold leading-tight"
-            style={{ color: titleColor }}
-          >
-            {q.title}
-          </div>
-          <div
-            className="font-thai mt-[4px] whitespace-nowrap text-[18px] leading-tight"
-            style={{ color: subColor }}
-          >
-            {q.sub}
-          </div>
-        </div>
+    <img
+      src={`/assets/qr-stylized-${variant}-${slug}.png`}
+      alt={slug}
+      style={{ width: size, height: size }}
+      className="shrink-0 object-contain"
+      draggable={false}
+    />
+  )
+}
+
+function getNicknameFontPx(nick: string, base: number, narrow = false): number {
+  const len = [...nick.trim()].length
+  if (narrow) {
+    if (len <= 5) return base
+    if (len <= 8) return Math.round(base * 0.78)
+    if (len <= 12) return Math.round(base * 0.62)
+    return Math.round(base * 0.48)
+  }
+  if (len <= 6) return base
+  if (len <= 9) return Math.round(base * 0.8)
+  if (len <= 13) return Math.round(base * 0.64)
+  return Math.round(base * 0.5)
+}
+
+/**
+ * Crisp decorative vertical barcode bars (for authentic event ticket stub)
+ */
+function TicketBarcode({ color = '#1C1917', height = 42 }: { color?: string; height?: number }) {
+  const pattern = [4, 2, 6, 2, 2, 4, 2, 2, 8, 2, 4, 4, 2, 6, 2, 2, 4, 2, 8, 2, 2, 4, 6, 2, 4]
+  return (
+    <div className="flex items-stretch gap-[3px]" style={{ height }} aria-hidden="true">
+      {pattern.map((w, i) => (
+        <span
+          key={i}
+          className="block rounded-[0.5px]"
+          style={{ width: w, backgroundColor: color, opacity: i % 3 === 0 ? 0.92 : 0.72 }}
+        />
       ))}
     </div>
   )
 }
 
-function QrGrid2x2({
-  startX,
-  startY,
-  cellW,
-  cellH,
-  qrSize,
-  lineHex = '#D4D4D8',
-}: {
-  startX: number
-  startY: number
-  cellW: number
-  cellH: number
-  qrSize: number
-  lineHex?: string
-}) {
-  return (
-    <>
-      <div
-        className="pointer-events-none absolute h-[2px]"
-        style={{ left: startX, top: startY + cellH, width: cellW * 2, backgroundColor: lineHex }}
-      />
-      <div
-        className="pointer-events-none absolute w-[2px]"
-        style={{ left: startX + cellW, top: startY, height: cellH * 2, backgroundColor: lineHex }}
-      />
-      {QRS.map((q, i) => {
-        const col = i % 2
-        const row = Math.floor(i / 2)
-        return (
-          <div
-            key={q.title}
-            className="absolute flex items-center px-[26px]"
-            style={{ left: startX + col * cellW, top: startY + row * cellH, width: cellW, height: cellH }}
-          >
-            <div
-              className="flex shrink-0 items-center justify-center border border-[#E4E4E7] bg-white p-[3px]"
-              style={{ width: qrSize, height: qrSize }}
-            >
-              <img
-                src={q.src}
-                alt={q.title}
-                className="h-full w-full object-contain"
-                style={{ imageRendering: 'pixelated' }}
-                draggable={false}
-              />
-            </div>
-            <div className="ml-[24px] min-w-0">
-              <div className="font-display text-[28px] font-bold leading-tight text-[#111111]">
-                {q.title}
-              </div>
-              <div className="font-thai mt-[6px] text-[20px] leading-snug text-[#52525B]">
-                {q.sub}
-              </div>
-            </div>
-          </div>
-        )
-      })}
-    </>
-  )
+function hexToRgba(hex: string, alpha: number): string {
+  const clean = hex.replace('#', '')
+  const num = parseInt(clean, 16)
+  const r = (num >> 16) & 255
+  const g = (num >> 8) & 255
+  const b = num & 255
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`
 }
 
-function getNicknameFontPx(nick: string, base: number): number {
-  const len = [...nick.trim()].length
-  if (len <= 6) return base
-  if (len <= 9) return Math.round(base * 0.84)
-  if (len <= 13) return Math.round(base * 0.68)
-  return Math.round(base * 0.56)
+function darkenHex(hex: string, factor = 0.28): string {
+  const clean = hex.replace('#', '')
+  const num = parseInt(clean, 16)
+  const r = Math.max(0, Math.round(((num >> 16) & 255) * factor))
+  const g = Math.max(0, Math.round(((num >> 8) & 255) * factor))
+  const b = Math.max(0, Math.round((num & 255) * factor))
+  return `rgb(${r}, ${g}, ${b})`
 }
 
 export function BadgePreview({
   design,
   role,
-  fullName,
-  year,
   nickname,
   showPunchGuide = true,
   flat = false,
@@ -186,20 +170,29 @@ export function BadgePreview({
   const meta = getRoleMeta(role)
   const displayNick = nickname.trim() || 'ชื่อเล่น'
   const isPlaceholderNick = !nickname.trim()
-  const displayName = fullName.trim() || 'นาย/นางสาว ชื่อจริง นามสกุล'
-  const displayYear = year && year !== '?' ? `วิทยาการคอมพิวเตอร์ • ชั้นปีที่ ${year}` : 'วิทยาการคอมพิวเตอร์'
   const logoSrc = meta.lightBanner ? '/assets/logo-black.png' : '/assets/logo-white.png'
   const isStudioDark = meta.colorHex === '#09090B'
   const roleShortTitle = meta.titleText
+  // Refined accent used when Studio is pure black (#09090B) on dark canvases
+  const monoTechAccent = isStudioDark ? '#60A5FA' : meta.accentHex
 
   const bgMap: Record<BadgeDesignId, string> = {
-    basic: '#FAFAFA',
-    rich: '#F8F8F7',
-    altticket: '#FAF7F2',
+    basic: '#FAF9F6',
+    rich: '#F4F5F7',
+    altticket: '#FBF8F1',
     cleanbold: '#FFFFFF',
-    nightpass: '#141518',
-    swissgrid: '#EFECE6',
+    nightpass: '#111214',
+    swissgrid: '#F1EDE4',
+    techid: '#0B1220',
+    magazine: meta.colorHex,
+    splitribbon: '#F8FAFC',
+    collectorcard: isStudioDark ? '#111827' : darkenHex(meta.colorHex, 0.24),
   }
+
+  const isDarkPunchSlot =
+    design === 'nightpass' ||
+    design === 'techid' ||
+    (design === 'collectorcard' && !meta.lightBanner)
 
   return (
     <div
@@ -215,7 +208,7 @@ export function BadgePreview({
           : { aspectRatio: '1240 / 1754' }
       }
     >
-      {/* Exact 1240×1754 internal canvas (1/4 A4 @ 300 ppi Photoshop parity) */}
+      {/* Exact 1240x1754 internal canvas (A6 @ 300 ppi print parity) */}
       <div
         ref={canvasRef}
         className="font-thai origin-top-left select-none"
@@ -230,485 +223,1145 @@ export function BadgePreview({
           overflow: 'hidden',
         }}
       >
-        {/* ================= 01 BASIC ================= */}
+        {/* ================= 01 CLASSIC (Balanced Two-Column Header + Giant Centered Name + Clean Hairline QR Strip) ================= */}
         {design === 'basic' && (
           <>
-            <div className="absolute inset-x-0 top-0 h-[486px]" style={{ backgroundColor: meta.colorHex }}>
+            {/* Full-bleed solid header with balanced right-side 25TH lockup */}
+            <div className="absolute inset-x-0 top-0 h-[492px]" style={{ backgroundColor: meta.colorHex }}>
+              {/* Oversized edition numeral anchored to right edge to fill header composition */}
+              <div
+                className="font-display pointer-events-none absolute right-[64px] top-[186px] text-[248px] font-bold leading-none tracking-[-0.04em]"
+                style={{ color: meta.lightBanner ? 'rgba(15,23,42,0.10)' : 'rgba(255,255,255,0.11)' }}
+              >
+                25
+              </div>
+
               <img
                 key={meta.lightBanner ? 'b1-black' : 'b1-white'}
                 src={logoSrc}
                 alt="COMCAMP 25TH"
-                className="absolute left-[84px] top-[126px] h-[50px] w-auto object-contain"
+                className="absolute left-[84px] top-[120px] h-[50px] w-auto object-contain"
               />
               <div
-                className="font-thai absolute right-[84px] top-[138px] text-[22px] font-semibold"
+                className="font-thai absolute right-[84px] top-[130px] text-right text-[23px] font-semibold"
                 style={{ color: meta.subTextHex }}
               >
                 {CAMP_DATE}
               </div>
-              <div className="font-thai absolute left-[86px] top-[244px] text-[22px] font-medium" style={{ color: meta.subTextHex }}>
-                ฝ่าย
+
+              <div className="absolute inset-x-[84px] top-[200px] h-[1px]" style={{ backgroundColor: meta.lightBanner ? 'rgba(15,23,42,0.18)' : 'rgba(255,255,255,0.20)' }} />
+
+              <div className="absolute bottom-[58px] left-[84px]">
+                <div className="font-thai text-[24px] font-medium" style={{ color: meta.subTextHex }}>
+                  ฝ่าย
+                </div>
+                <div
+                  className={`mt-[8px] font-bold leading-none ${meta.titleFont === 'display' ? 'font-display text-[138px]' : 'font-thai text-[112px]'}`}
+                  style={{ color: meta.textHex }}
+                >
+                  {roleShortTitle}
+                </div>
+                <div
+                  className="font-display mt-[16px] text-[21px] font-semibold tracking-[0.14em]"
+                  style={{ color: meta.subTextHex }}
+                >
+                  {meta.subEN}
+                </div>
               </div>
+
               <div
-                className={`absolute left-[80px] top-[282px] font-bold leading-none ${meta.titleFont === 'display' ? 'font-display text-[132px]' : 'font-thai text-[112px]'}`}
+                className="font-display absolute bottom-[62px] right-[84px] text-right text-[22px] font-bold tracking-[0.16em]"
                 style={{ color: meta.textHex }}
               >
-                {roleShortTitle}
+                STAFF PASS
               </div>
             </div>
 
-            <div className="font-thai absolute left-[84px] top-[564px] text-[22px] font-medium text-[#71717A]">
-              ชื่อเล่น
-            </div>
-            <div
-              className="font-thai absolute left-[64px] top-[556px] max-w-[1112px] overflow-visible whitespace-nowrap px-[16px] pb-[20px] pt-[52px] font-bold leading-[1.45]"
-              style={{
-                fontSize: getNicknameFontPx(displayNick, 180),
-                color: isPlaceholderNick ? '#A1A1AA' : '#0F172A',
-              }}
-            >
-              {displayNick}
+            {/* Hero Nickname Stage */}
+            <div className="absolute inset-x-[84px] top-[548px] flex h-[476px] flex-col items-center justify-center">
+              <div className="font-thai text-[23px] font-medium tracking-[0.04em] text-[#71717A]">
+                ชื่อเล่น
+              </div>
+              <div
+                className="font-prompt mt-[14px] w-full overflow-visible whitespace-nowrap px-[16px] pb-[18px] pt-[18px] text-center font-bold leading-[1.35]"
+                style={{
+                  fontSize: getNicknameFontPx(displayNick, 264),
+                  color: isPlaceholderNick ? '#A1A1AA' : '#0F172A',
+                }}
+              >
+                {displayNick}
+              </div>
+              <div className="mt-[22px] h-[5px] w-[140px]" style={{ backgroundColor: meta.colorHex }} />
+              <div className="font-thai mt-[22px] text-center text-[22px] font-medium text-[#52525B]">
+                COMCAMP 25TH • {ORG_SHORT}
+              </div>
             </div>
 
-            <div className="absolute left-[84px] top-[896px] h-[2px] w-[1072px] bg-[#E4E4E7]" />
-            <div className="font-thai absolute left-[78px] top-[924px] max-w-[1088px] overflow-visible whitespace-nowrap px-[6px] pb-[10px] pt-[16px] text-[48px] font-semibold leading-[1.4] text-[#0F172A]">
-              {displayName}
+            {/* Clean Hairline QR Section */}
+            <div className="absolute inset-x-[84px] top-[1064px] border-t-[2px] border-[#E4E4E7] pt-[36px]">
+              <div className="mb-[28px] flex items-baseline justify-between">
+                <span className="font-thai text-[24px] font-bold text-[#18181B]">ติดตามข่าวสารและเพจสาขา</span>
+                <span className="font-mono-badge text-[18px] font-medium text-[#71717A]">SCAN QR</span>
+              </div>
+              <div className="grid grid-cols-3 gap-[40px]">
+                {QRS.map((q) => (
+                  <div
+                    key={q.slug}
+                    className="flex flex-col items-center rounded-[18px] border border-[#E4E4E7] bg-white px-[20px] pb-[24px] pt-[24px]"
+                  >
+                    <QrImage slug={q.slug} size={236} variant="dark" />
+                    <div className="font-display mt-[18px] text-[24px] font-bold leading-tight text-[#0F172A]">
+                      {q.title}
+                    </div>
+                    <div className="font-thai mt-[4px] text-[19px] leading-tight text-[#52525B]">
+                      {q.sub}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
-            <div className="font-thai absolute left-[84px] top-[1006px] text-[28px] text-[#52525B]">{displayYear}</div>
 
-            <div className="absolute left-[84px] top-[1094px] h-[2px] w-[1072px] bg-[#E4E4E7]" />
-            <div className="font-thai absolute left-[84px] top-[1136px] text-[24px] font-semibold text-[#27272A]">
-              ติดตามข่าวสาร
+            {/* Footer */}
+            <div className="absolute inset-x-[84px] bottom-[72px] flex items-center justify-between gap-[24px]">
+              <SealsRow size={46} />
+              <div className="font-thai whitespace-nowrap text-right text-[20px] font-medium text-[#52525B]">
+                {ORG_FOOTER}
+              </div>
             </div>
-            <QrRow4 startX={84} y={1204} totalW={1072} qrSize={222} />
-
-            <div className="absolute inset-x-[84px] top-[1592px] flex items-center justify-between gap-[24px]">
-              <SealsRow size={48} />
-              <div className="font-thai whitespace-nowrap text-right text-[20px] font-medium text-[#52525B]">{ORG_FOOTER}</div>
-            </div>
-            <div className="absolute inset-x-0 bottom-0 h-[42px]" style={{ backgroundColor: meta.colorHex }} />
+            <div className="absolute inset-x-0 bottom-0 h-[36px]" style={{ backgroundColor: meta.colorHex }} />
           </>
         )}
 
-        {/* ================= 02 RICH (De-cluttered Angled Header + Subtle 25) ================= */}
+        {/* ================= 02 DIAGONAL (Sharp Diagonal Cut + Unified Left Axis + Clean White QR Cards) ================= */}
         {design === 'rich' && (
           <>
+            {/* Angled header with subtle right-side 25TH motif & generous clearance on left */}
             <div
-              className="absolute inset-x-0 top-0"
+              className="absolute inset-x-0 top-0 h-[534px]"
               style={{
-                height: 542,
                 backgroundColor: meta.colorHex,
-                clipPath: 'polygon(0 0, 100% 0, 100% 466px, 0 542px)',
+                clipPath: 'polygon(0 0, 100% 0, 100% 456px, 0 534px)',
               }}
             >
+              <div
+                className="font-display pointer-events-none absolute right-[72px] top-[186px] text-[250px] font-bold leading-none tracking-[-0.04em]"
+                style={{ color: meta.lightBanner ? 'rgba(15,23,42,0.10)' : 'rgba(255,255,255,0.10)' }}
+              >
+                25
+              </div>
               <img
                 key={meta.lightBanner ? 'b2-black' : 'b2-white'}
                 src={logoSrc}
                 alt="COMCAMP 25TH"
-                className="absolute left-[84px] top-[126px] h-[50px] w-auto object-contain"
+                className="absolute left-[84px] top-[120px] h-[50px] w-auto object-contain"
               />
               <div
-                className="font-thai absolute right-[84px] top-[138px] text-[22px] font-semibold"
+                className="font-thai absolute right-[84px] top-[130px] text-[23px] font-semibold"
                 style={{ color: meta.subTextHex }}
               >
                 {CAMP_DATE}
               </div>
-              <div className="font-thai absolute left-[86px] top-[244px] text-[22px] font-medium" style={{ color: meta.subTextHex }}>
-                ฝ่าย
+              <div className="absolute left-[84px] top-[236px]">
+                <div className="font-thai text-[23px] font-medium" style={{ color: meta.subTextHex }}>
+                  ฝ่าย
+                </div>
+                <div
+                  className={`mt-[8px] font-bold leading-none ${meta.titleFont === 'display' ? 'font-display text-[134px]' : 'font-thai text-[110px]'}`}
+                  style={{ color: meta.textHex }}
+                >
+                  {roleShortTitle}
+                </div>
               </div>
               <div
-                className={`absolute left-[80px] top-[282px] font-bold leading-none ${meta.titleFont === 'display' ? 'font-display text-[128px]' : 'font-thai text-[110px]'}`}
+                className="font-display absolute bottom-[92px] right-[84px] text-[21px] font-bold tracking-[0.16em]"
                 style={{ color: meta.textHex }}
               >
-                {roleShortTitle}
+                {meta.subShortEN}
               </div>
             </div>
 
-            {/* Subtle typographic 25 watermark only */}
+            {/* Clean Diagonal Accent Line echoing header cut */}
             <div
-              className="font-display pointer-events-none absolute right-[84px] top-[520px] text-[320px] font-bold leading-none"
-              style={{ color: isStudioDark ? '#18181B' : meta.colorHex, opacity: 0.07 }}
-            >
-              25
-            </div>
-
-            <div className="font-thai absolute left-[84px] top-[578px] text-[22px] font-medium text-[#71717A]">
-              ชื่อเล่น
-            </div>
-            <div
-              className="font-thai absolute left-[64px] top-[568px] max-w-[1112px] overflow-visible whitespace-nowrap px-[16px] pb-[20px] pt-[52px] font-bold leading-[1.45]"
+              className="pointer-events-none absolute inset-x-0 top-[466px] h-[94px]"
               style={{
-                fontSize: getNicknameFontPx(displayNick, 176),
-                color: isPlaceholderNick ? '#A1A1AA' : '#0F172A',
+                backgroundColor: isStudioDark ? '#CBD5E1' : hexToRgba(meta.colorHex, 0.22),
+                clipPath: 'polygon(0 78px, 100% 0, 100% 10px, 0 88px)',
               }}
-            >
-              {displayNick}
+            />
+
+            {/* Strictly Left-Aligned Nickname Stage with ample clearance from diagonal edge */}
+            <div className="absolute left-[84px] right-[84px] top-[604px]">
+              <div className="font-thai text-[24px] font-medium text-[#64748B]">ชื่อเล่น</div>
+              <div
+                className="font-prompt mt-[10px] w-full overflow-visible whitespace-nowrap pb-[18px] pt-[18px] font-bold leading-[1.35]"
+                style={{
+                  fontSize: getNicknameFontPx(displayNick, 256),
+                  color: isPlaceholderNick ? '#94A3B8' : '#0F172A',
+                }}
+              >
+                {displayNick}
+              </div>
+              <div className="mt-[22px] flex items-center gap-[20px]">
+                <div className="h-[8px] w-[144px]" style={{ backgroundColor: meta.colorHex }} />
+                <div className="font-display text-[21px] font-bold tracking-[0.10em] text-[#475569]">
+                  {meta.subEN}
+                </div>
+              </div>
             </div>
 
-            <div className="absolute left-[84px] top-[896px] flex w-[1072px] items-center">
-              <div className="h-[6px] w-[132px]" style={{ backgroundColor: meta.colorHex }} />
-              <div className="h-[2px] flex-1 bg-[#D4D4D8]" />
+            {/* Clean Left-Aligned QR Grid */}
+            <div className="absolute inset-x-[84px] top-[1068px] border-t-[2px] border-[#DCE3EC] pt-[34px]">
+              <div className="font-thai mb-[28px] text-[24px] font-bold text-[#1E293B]">
+                ติดตามข่าวสารและเพจสาขา
+              </div>
+              <div className="grid grid-cols-3 gap-[32px]">
+                {QRS.map((q) => (
+                  <div
+                    key={q.slug}
+                    className="flex flex-col items-start rounded-[16px] bg-white p-[24px] ring-1 ring-[#E2E8F0]"
+                  >
+                    <div className="flex w-full justify-center">
+                      <QrImage slug={q.slug} size={234} variant="dark" />
+                    </div>
+                    <div className="mt-[18px] h-[2px] w-full bg-[#F1F5F9]" />
+                    <div className="font-display mt-[14px] text-[24px] font-bold leading-tight text-[#0F172A]">
+                      {q.title}
+                    </div>
+                    <div className="font-thai mt-[4px] text-[19px] leading-tight text-[#64748B]">
+                      {q.sub}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            <div className="font-thai absolute left-[78px] top-[924px] max-w-[1088px] overflow-visible whitespace-nowrap px-[6px] pb-[10px] pt-[16px] text-[48px] font-semibold leading-[1.4] text-[#0F172A]">
-              {displayName}
-            </div>
-            <div className="font-thai absolute left-[84px] top-[1006px] text-[28px] text-[#52525B]">{displayYear}</div>
-
-            <div className="absolute left-[84px] top-[1094px] h-[2px] w-[1072px] bg-[#E4E4E7]" />
-            <div className="font-thai absolute left-[84px] top-[1136px] text-[24px] font-semibold text-[#27272A]">
-              ติดตามข่าวสาร
-            </div>
-            <QrRow4 startX={84} y={1204} totalW={1072} qrSize={222} />
-
-            <div className="absolute inset-x-[84px] top-[1594px] flex items-center justify-between gap-[24px]">
-              <SealsRow size={48} />
-              <div className="font-thai whitespace-nowrap text-right text-[20px] font-medium text-[#52525B]">{ORG_FOOTER}</div>
+            {/* Footer */}
+            <div className="absolute inset-x-[84px] bottom-[92px] flex items-center justify-between gap-[24px]">
+              <SealsRow size={46} />
+              <div className="font-thai whitespace-nowrap text-right text-[20px] font-medium text-[#475569]">
+                {ORG_FOOTER}
+              </div>
             </div>
             <div
-              className="absolute inset-x-0 bottom-0"
+              className="absolute inset-x-0 bottom-0 h-[66px]"
               style={{
-                height: 62,
                 backgroundColor: meta.colorHex,
-                clipPath: 'polygon(0 20px, 100% 0, 100% 100%, 0 100%)',
+                clipPath: 'polygon(0 26px, 100% 0, 100% 100%, 0 100%)',
               }}
             />
           </>
         )}
 
-        {/* ================= 03 ALT TICKET (Signature Vertical Rotated Spine + 4 QRs) ================= */}
+        {/* ================= 03 BOARDING PASS (Balanced Spine + Horizontal 3-Col Perforated QR Stub — ZERO dead gap!) ================= */}
         {design === 'altticket' && (
           <>
-            <div className="absolute inset-y-0 left-0 w-[256px]" style={{ backgroundColor: meta.colorHex }}>
-              <div className="font-display absolute inset-x-0 top-[90px] text-center text-[82px] font-bold leading-none" style={{ color: meta.textHex }}>
-                {meta.num}
-              </div>
-              <div className="absolute left-[48px] top-[188px] h-[3px] w-[160px]" style={{ backgroundColor: meta.subTextHex, opacity: 0.65 }} />
-              <div className="font-display absolute inset-x-0 top-[210px] text-center text-[22px] font-bold tracking-[0.06em]" style={{ color: meta.subTextHex }}>
-                STAFF
+            {/* Left Vertical Spine (216px) — balanced top / center / bottom */}
+            <div className="absolute inset-y-0 left-0 flex w-[216px] flex-col items-center justify-between py-[88px]" style={{ backgroundColor: meta.colorHex }}>
+              <div className="text-center">
+                <div className="font-display text-[56px] font-bold leading-none" style={{ color: meta.textHex }}>
+                  25TH
+                </div>
+                <div className="mx-auto mt-[18px] h-[2px] w-[112px]" style={{ backgroundColor: meta.subTextHex, opacity: 0.55 }} />
+                <div className="font-display mt-[14px] text-[20px] font-bold tracking-[0.2em]" style={{ color: meta.subTextHex }}>
+                  STAFF
+                </div>
               </div>
 
-              {/* Signature rotated vertical role title on the spine */}
-              <div className="absolute inset-x-0 top-[880px] flex -translate-y-1/2 items-center justify-center">
+              <div className="flex flex-1 items-center justify-center overflow-hidden">
                 <div
-                  className={`whitespace-nowrap font-bold leading-none ${meta.titleFont === 'display' ? 'font-display text-[110px]' : 'font-thai text-[96px]'}`}
+                  className={`whitespace-nowrap font-bold leading-none tracking-[0.06em] ${meta.titleFont === 'display' ? 'font-display text-[134px]' : 'font-thai text-[108px]'}`}
                   style={{ color: meta.textHex, transform: 'rotate(-90deg)' }}
                 >
                   {roleShortTitle}
                 </div>
               </div>
 
-              <div className="font-display absolute inset-x-0 top-[1616px] text-center text-[28px] font-bold" style={{ color: meta.textHex }}>
-                25TH
+              <div className="text-center">
+                <div className="mx-auto mb-[16px] h-[2px] w-[112px]" style={{ backgroundColor: meta.subTextHex, opacity: 0.45 }} />
+                <div className="font-mono-badge text-[18px] font-bold tracking-[0.06em]" style={{ color: meta.subTextHex }}>
+                  FEB 2027
+                </div>
+                <div className="font-display mt-[6px] text-[20px] font-bold tracking-[0.12em]" style={{ color: meta.textHex }}>
+                  CS MJU
+                </div>
               </div>
             </div>
 
-            <div className="absolute bottom-0 left-[256px] right-0 h-[22px]" style={{ backgroundColor: meta.colorHex }} />
+            {/* Bottom edge accent continuation */}
+            <div className="absolute bottom-0 left-[216px] right-0 h-[20px]" style={{ backgroundColor: meta.colorHex }} />
 
-            <img
-              key="b3-black"
-              src="/assets/logo-black.png"
-              alt="COMCAMP 25TH"
-              className="absolute left-[312px] top-[128px] h-[48px] w-auto object-contain"
-            />
-            <div className="font-thai absolute right-[68px] top-[138px] text-[21px] font-semibold text-[#52525B]">
-              {CAMP_DATE}
+            {/* Upper Ticket Body */}
+            <div className="absolute left-[272px] right-[68px] top-[116px] flex items-center justify-between">
+              <img key="b3-black" src="/assets/logo-black.png" alt="COMCAMP 25TH" className="h-[46px] w-auto object-contain" />
+              <div className="font-thai text-[21px] font-semibold text-[#57534E]">{CAMP_DATE}</div>
             </div>
-            <div className="absolute left-[312px] right-[68px] top-[212px] h-[2px] bg-[#D6D3D1]" />
+            <div className="absolute left-[272px] right-[68px] top-[194px] h-[2px] bg-[#D6D3D1]" />
 
-            <div className="font-thai absolute left-[312px] top-[278px] text-[22px] font-medium text-[#78716C]">ฝ่าย</div>
-            <div
-              className="font-thai absolute left-[312px] top-[318px] font-bold leading-[1.3]"
-              style={{ fontSize: 52, color: meta.titleColorOnLight }}
-            >
-              {roleShortTitle}
+            {/* Department Row */}
+            <div className="absolute left-[272px] right-[68px] top-[232px] flex items-end justify-between gap-[20px]">
+              <div>
+                <div className="font-thai text-[22px] font-medium text-[#78716C]">ฝ่าย</div>
+                <div
+                  className={`mt-[4px] font-bold leading-[1.15] ${meta.titleFont === 'display' ? 'font-display text-[78px]' : 'font-thai text-[66px]'}`}
+                  style={{ color: meta.titleColorOnLight }}
+                >
+                  {roleShortTitle}
+                </div>
+              </div>
+              <div className="pb-[8px] text-right">
+                <div className="font-mono-badge text-[17px] font-bold tracking-[0.10em] text-[#78716C]">ADMIT ONE</div>
+                <div className="font-display mt-[4px] text-[21px] font-bold text-[#292524]">{meta.subShortEN}</div>
+              </div>
+            </div>
+            <div className="absolute left-[272px] right-[68px] top-[374px] h-[2px] bg-[#E7E5E4]" />
+
+            {/* Nickname Stage (Centered cleanly inside main ticket zone) */}
+            <div className="absolute left-[272px] right-[68px] top-[406px] flex h-[440px] flex-col items-center justify-center">
+              <div className="font-thai text-[22px] font-medium tracking-[0.04em] text-[#78716C]">ชื่อเล่น</div>
+              <div
+                className="font-prompt mt-[8px] w-full overflow-visible whitespace-nowrap px-[12px] pb-[18px] pt-[18px] text-center font-bold leading-[1.35]"
+                style={{
+                  fontSize: getNicknameFontPx(displayNick, 240, true),
+                  color: isPlaceholderNick ? '#A8A29E' : '#1C1917',
+                }}
+              >
+                {displayNick}
+              </div>
+              <div className="font-display mt-[16px] text-[20px] font-bold tracking-[0.12em] text-[#78716C]">
+                COMCAMP 25TH • STAFF
+              </div>
             </div>
 
-            <div className="font-thai absolute left-[312px] top-[454px] text-[22px] font-medium text-[#78716C]">
-              ชื่อเล่น
-            </div>
-            <div
-              className="font-thai absolute left-[292px] top-[450px] max-w-[900px] overflow-visible whitespace-nowrap px-[16px] pb-[20px] pt-[52px] font-bold leading-[1.45]"
-              style={{
-                fontSize: getNicknameFontPx(displayNick, 170),
-                color: isPlaceholderNick ? '#A8A29E' : '#0F172A',
-              }}
-            >
-              {displayNick}
-            </div>
-            <div className="absolute left-[312px] right-[68px] top-[786px] h-[2px] bg-[#D6D3D1]" />
+            {/* Perforation Tear Line with Realistic Side Notches */}
+            <div className="absolute left-[216px] right-0 top-[904px] border-t-[3px] border-dashed border-[#A8A29E]" />
+            <div className="pointer-events-none absolute -left-[26px] top-[878px] h-[52px] w-[52px] rounded-full bg-[#ECE7DE]" />
+            <div className="pointer-events-none absolute -right-[26px] top-[878px] h-[52px] w-[52px] rounded-full bg-[#ECE7DE]" />
 
-            <div className="font-thai absolute left-[306px] top-[812px] max-w-[876px] overflow-visible whitespace-nowrap px-[6px] pb-[10px] pt-[16px] text-[44px] font-semibold leading-[1.4] text-[#0F172A]">
-              {displayName}
-            </div>
-            <div className="font-thai absolute left-[312px] top-[890px] text-[27px] text-[#57534E]">{displayYear}</div>
+            {/* Lower Ticket Stub — BALANCED 3-Column Horizontal QR Grid (zero wasted right half!) */}
+            <div className="absolute left-[272px] right-[68px] top-[956px]">
+              <div className="mb-[26px] flex items-center justify-between">
+                <span className="font-thai text-[23px] font-bold text-[#292524]">ติดตามข่าวสารและเพจสาขา</span>
+                <span className="font-mono-badge text-[17px] font-medium text-[#78716C]">STUB • 3 CHANNELS</span>
+              </div>
 
-            <div className="absolute left-[278px] right-[36px] top-[978px] border-t-[3px] border-dashed border-[#A8A29E]" />
-            <div className="font-thai absolute left-[312px] top-[1014px] text-[22px] font-semibold text-[#292524]">
-              ติดตามข่าวสารและเพจสาขา
-            </div>
-            <QrGrid2x2 startX={288} startY={1068} cellW={452} cellH={238} qrSize={176} lineHex="#E7E5E4" />
+              <div className="grid grid-cols-3 border-y-[2px] border-[#D6D3D1]">
+                {QRS.map((q, idx) => (
+                  <div
+                    key={q.slug}
+                    className="flex flex-col items-center px-[16px] py-[30px]"
+                    style={{
+                      borderLeft: idx > 0 ? '2px dashed #D6D3D1' : undefined,
+                    }}
+                  >
+                    <QrImage slug={q.slug} size={218} variant="dark" />
+                    <div className="font-display mt-[18px] whitespace-nowrap text-[23px] font-bold leading-tight text-[#1C1917]">
+                      {q.title}
+                    </div>
+                    <div className="font-thai mt-[4px] whitespace-nowrap text-[19px] leading-tight text-[#57534E]">
+                      {q.sub}
+                    </div>
+                  </div>
+                ))}
+              </div>
 
-            <div className="absolute left-[312px] right-[68px] top-[1602px] flex items-center justify-between gap-[20px]">
-              <SealsRow size={44} />
-              <div className="font-thai whitespace-nowrap text-right text-[18px] font-medium text-[#57534E]">{ORG_FOOTER}</div>
+              {/* Ticket Stub Barcode Row */}
+              <div className="mt-[46px] flex items-center justify-between gap-[24px] rounded-[12px] bg-[#F3EFE6] px-[26px] py-[22px]">
+                <TicketBarcode color="#292524" height={46} />
+                <div className="text-right">
+                  <div className="font-display text-[20px] font-bold tracking-[0.08em] text-[#1C1917]">
+                    CS MJU • COMCAMP 25TH
+                  </div>
+                  <div className="font-thai mt-[2px] text-[18px] text-[#57534E]">{CAMP_DATE}</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="absolute bottom-[68px] left-[272px] right-[68px] flex items-center justify-between gap-[20px]">
+              <SealsRow size={42} />
+              <div className="font-thai whitespace-nowrap text-right text-[19px] font-medium text-[#57534E]">
+                {ORG_FOOTER}
+              </div>
             </div>
           </>
         )}
 
-        {/* ================= 04 CLEAN BOLD (Trim-Safe Top/Bottom Bands) ================= */}
+        {/* ================= 04 SWISS POSTER (Edge-to-Edge Poster Band + Giant Name + Dark Footer Bar w/ White Seals) ================= */}
         {design === 'cleanbold' && (
           <>
-            <div className="absolute inset-x-0 top-0 h-[26px]" style={{ backgroundColor: meta.colorHex }} />
+            <div className="absolute inset-x-0 top-0 h-[24px]" style={{ backgroundColor: meta.colorHex }} />
 
-            <img
-              key="b4-black"
-              src="/assets/logo-black.png"
-              alt="COMCAMP 25TH"
-              className="absolute left-[80px] top-[128px] h-[50px] w-auto object-contain"
-            />
-            <div className="font-thai absolute right-[80px] top-[140px] text-[22px] font-semibold text-[#52525B]">
-              {CAMP_DATE}
+            {/* Masthead */}
+            <div className="absolute inset-x-[76px] top-[118px] flex items-center justify-between">
+              <img key="b4-black" src="/assets/logo-black.png" alt="COMCAMP 25TH" className="h-[50px] w-auto object-contain" />
+              <div className="font-thai text-[22px] font-semibold text-[#3F3F46]">{CAMP_DATE}</div>
             </div>
-            <div className="absolute left-[80px] right-[80px] top-[212px] h-[3px] bg-[#0F172A]" />
 
+            {/* Full-Bleed Split Poster Role Bar (no awkward side gaps) */}
             <div
-              className="absolute left-[80px] top-[250px] flex h-[218px] w-[1080px] flex-col justify-center px-[44px]"
+              className="absolute inset-x-0 top-[204px] flex h-[244px] items-center justify-between px-[76px]"
               style={{ backgroundColor: meta.colorHex }}
             >
-              <div className="font-thai text-[22px] font-medium" style={{ color: meta.subTextHex }}>
-                ฝ่าย
+              <div>
+                <div className="font-thai text-[23px] font-medium" style={{ color: meta.subTextHex }}>
+                  ฝ่าย
+                </div>
+                <div
+                  className={`mt-[4px] font-bold leading-none ${meta.titleFont === 'display' ? 'font-display text-[134px]' : 'font-thai text-[112px]'}`}
+                  style={{ color: meta.textHex }}
+                >
+                  {roleShortTitle}
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="font-display text-[22px] font-bold tracking-[0.14em]" style={{ color: meta.textHex }}>
+                  STAFF
+                </div>
+                <div className="font-display mt-[8px] text-[20px] font-semibold tracking-[0.08em]" style={{ color: meta.subTextHex }}>
+                  {meta.subShortEN}
+                </div>
+              </div>
+            </div>
+
+            {/* Giant Unobstructed Nickname Zone */}
+            <div className="absolute inset-x-[76px] top-[448px] flex h-[544px] flex-col items-center justify-center border-b-[4px] border-[#0F172A]">
+              <div className="font-thai text-[24px] font-semibold tracking-[0.04em] text-[#71717A]">
+                ชื่อเล่น
               </div>
               <div
-                className={`mt-[4px] font-bold leading-none ${meta.titleFont === 'display' ? 'font-display text-[124px]' : 'font-thai text-[108px]'}`}
-                style={{ color: meta.textHex }}
+                className="font-prompt mt-[6px] w-full overflow-visible whitespace-nowrap px-[16px] pb-[20px] pt-[18px] text-center font-bold leading-[1.32]"
+                style={{
+                  fontSize: getNicknameFontPx(displayNick, 286),
+                  color: isPlaceholderNick ? '#A1A1AA' : '#09090B',
+                }}
               >
-                {roleShortTitle}
+                {displayNick}
+              </div>
+              <div className="font-thai mt-[12px] text-center text-[22px] font-medium text-[#52525B]">
+                COMCAMP 25TH • สาขาวิชาวิทยาการคอมพิวเตอร์
               </div>
             </div>
 
-            <div className="font-thai absolute left-[80px] top-[528px] text-[22px] font-medium text-[#71717A]">
-              ชื่อเล่น
+            {/* Clean White QR Zone (no clunky stone web tray!) */}
+            <div className="absolute inset-x-[76px] top-[1032px]">
+              <div className="mb-[32px] flex items-center justify-between">
+                <span className="font-thai text-[25px] font-bold text-[#0F172A]">ติดตามข่าวสารและเพจสาขา</span>
+                <span className="font-display text-[19px] font-bold tracking-[0.12em] text-[#71717A]">CS MJU • 25TH</span>
+              </div>
+              <div className="grid grid-cols-3 gap-[44px]">
+                {QRS.map((q) => (
+                  <div key={q.slug} className="flex flex-col items-center">
+                    <div
+                      className="flex h-[278px] w-full items-center justify-center border-[3px] bg-white"
+                      style={{ borderColor: '#0F172A' }}
+                    >
+                      <QrImage slug={q.slug} size={234} variant="dark" />
+                    </div>
+                    <div className="mt-[18px] flex w-full items-baseline justify-between gap-[8px]">
+                      <span className="font-display text-[23px] font-bold text-[#09090B]">{q.title}</span>
+                      <span className="font-thai text-[18px] text-[#52525B]">{q.sub}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
+
+            {/* Bold Full-Bleed Footer Band with Crisp Monochrome Seals */}
             <div
-              className="font-thai absolute left-[60px] top-[520px] max-w-[1120px] overflow-visible whitespace-nowrap px-[16px] pb-[20px] pt-[52px] font-bold leading-[1.45]"
-              style={{
-                fontSize: getNicknameFontPx(displayNick, 192),
-                color: isPlaceholderNick ? '#A1A1AA' : '#0F172A',
-              }}
+              className="absolute inset-x-0 bottom-0 flex h-[142px] items-center justify-between px-[76px]"
+              style={{ backgroundColor: meta.colorHex }}
             >
-              {displayNick}
-            </div>
-
-            <div className="absolute left-[80px] right-[80px] top-[868px] h-[2px] bg-[#E4E4E7]" />
-            <div className="font-thai absolute left-[74px] top-[896px] max-w-[1092px] overflow-visible whitespace-nowrap px-[6px] pb-[10px] pt-[16px] text-[48px] font-semibold leading-[1.4] text-[#0F172A]">
-              {displayName}
-            </div>
-            <div className="font-thai absolute left-[80px] top-[978px] text-[28px] text-[#52525B]">{displayYear}</div>
-
-            <div className="absolute inset-x-0 top-[1072px] h-[598px] border-t-[2px] border-[#D4D4D8] bg-[#F4F3EF]">
-              <div className="font-thai absolute left-[80px] top-[46px] text-[24px] font-semibold text-[#27272A]">
-                ติดตามข่าวสาร
+              <SealsRow size={48} mono={meta.lightBanner ? 'dark' : 'white'} />
+              <div className="text-right">
+                <div className="font-display text-[22px] font-bold tracking-[0.10em]" style={{ color: meta.textHex }}>
+                  COMCAMP 25TH • STAFF
+                </div>
+                <div className="font-thai mt-[4px] text-[19px]" style={{ color: meta.subTextHex }}>
+                  {ORG_FOOTER}
+                </div>
               </div>
-              <QrRow4 startX={80} y={118} totalW={1080} qrSize={224} titleColor="#0F172A" subColor="#52525B" />
-              <div className="absolute inset-x-[80px] top-[498px] flex items-center justify-between gap-[24px]">
-                <SealsRow size={46} />
-                <div className="font-thai whitespace-nowrap text-right text-[20px] font-medium text-[#52525B]">{ORG_FOOTER}</div>
-              </div>
-            </div>
-
-            <div
-              className="font-display absolute inset-x-0 bottom-0 flex h-[84px] items-center justify-center text-[22px] font-bold tracking-[0.08em]"
-              style={{ backgroundColor: meta.colorHex, color: meta.textHex }}
-            >
-              COMCAMP 25TH • STAFF
             </div>
           </>
         )}
 
-        {/* ================= 05 DARK (Matte Print Crew Pass) ================= */}
+        {/* ================= 05 NOIR MONOCHROME (Unified 100% Matte All-Dark Pass — Zero Jarring White Split!) ================= */}
         {design === 'nightpass' && (
           <>
             <div
-              className="absolute inset-x-0 top-0 h-[18px]"
-              style={{ backgroundColor: isStudioDark ? '#E4E4E7' : meta.colorHex }}
+              className="absolute inset-x-0 top-0 h-[14px]"
+              style={{ backgroundColor: isStudioDark ? '#F4F4F5' : meta.colorHex }}
             />
-            <img
-              key="b5-white"
-              src="/assets/logo-white.png"
-              alt="COMCAMP 25TH"
-              className="absolute left-[84px] top-[124px] h-[50px] w-auto object-contain"
-            />
-            <div className="font-thai absolute right-[84px] top-[136px] text-[22px] font-semibold text-[#A1A1AA]">
-              {CAMP_DATE}
-            </div>
-            <div className="absolute left-[84px] right-[84px] top-[210px] h-[2px] bg-[#27272A]" />
 
+            {/* Header */}
+            <div className="absolute inset-x-[84px] top-[116px] flex items-center justify-between">
+              <img key="b5-white" src="/assets/logo-white.png" alt="COMCAMP 25TH" className="h-[48px] w-auto object-contain" />
+              <div className="font-thai text-[22px] font-semibold text-[#D4D4D8]">{CAMP_DATE}</div>
+            </div>
+
+            {/* High-Contrast Full-Width Role Band (inverted chalk for Studio, vibrant for other depts) */}
             <div
-              className="absolute left-[84px] top-[252px] flex h-[228px] w-[1072px] flex-col justify-center px-[44px]"
-              style={{
-                backgroundColor: isStudioDark ? '#1F2024' : meta.colorHex,
-                border: isStudioDark ? '2px solid #52525B' : 'none',
-              }}
+              className="absolute inset-x-0 top-[204px] flex h-[236px] items-center justify-between px-[84px]"
+              style={{ backgroundColor: isStudioDark ? '#F4F4F5' : meta.colorHex }}
             >
-              <div className="font-thai text-[22px] font-medium" style={{ color: meta.subTextHex }}>
-                ฝ่าย
+              <div>
+                <div
+                  className="font-thai text-[23px] font-medium"
+                  style={{ color: isStudioDark ? '#52525B' : meta.subTextHex }}
+                >
+                  ฝ่าย
+                </div>
+                <div
+                  className={`mt-[6px] font-bold leading-none ${meta.titleFont === 'display' ? 'font-display text-[130px]' : 'font-thai text-[108px]'}`}
+                  style={{ color: isStudioDark ? '#09090B' : meta.textHex }}
+                >
+                  {roleShortTitle}
+                </div>
+              </div>
+              <div className="text-right">
+                <div
+                  className="font-display text-[68px] font-bold leading-none"
+                  style={{ color: isStudioDark ? 'rgba(9,9,11,0.16)' : meta.lightBanner ? 'rgba(15,23,42,0.18)' : 'rgba(255,255,255,0.22)' }}
+                >
+                  25TH
+                </div>
+                <div
+                  className="font-display mt-[6px] text-[19px] font-bold tracking-[0.12em]"
+                  style={{ color: isStudioDark ? '#27272A' : meta.textHex }}
+                >
+                  {meta.subShortEN}
+                </div>
+              </div>
+            </div>
+
+            {/* Matte Dark Nickname Stage — Strong Readable Contrast */}
+            <div className="absolute inset-x-[84px] top-[488px] flex h-[504px] flex-col items-center justify-center">
+              <div className="font-thai text-[23px] font-medium tracking-[0.06em] text-[#A1A1AA]">
+                ชื่อเล่น
               </div>
               <div
-                className={`mt-[4px] font-bold leading-none ${meta.titleFont === 'display' ? 'font-display text-[126px]' : 'font-thai text-[108px]'}`}
-                style={{ color: meta.textHex }}
+                className="font-prompt mt-[10px] w-full overflow-visible whitespace-nowrap px-[16px] pb-[20px] pt-[20px] text-center font-bold leading-[1.35]"
+                style={{
+                  fontSize: getNicknameFontPx(displayNick, 266),
+                  color: isPlaceholderNick ? '#A1A1AA' : '#FFFFFF',
+                }}
               >
-                {roleShortTitle}
+                {displayNick}
+              </div>
+              <div
+                className="mt-[24px] h-[4px] w-[140px]"
+                style={{ backgroundColor: isStudioDark ? '#F4F4F5' : meta.accentHex }}
+              />
+              <div className="font-thai mt-[22px] text-[22px] font-medium text-[#D4D4D8]">
+                STAFF COMCAMP 25TH • {ORG_SHORT}
               </div>
             </div>
 
-            <div className="font-thai absolute left-[84px] top-[546px] text-[22px] font-medium text-[#A1A1AA]">
-              ชื่อเล่น
+            {/* Elevated Charcoal Hairline QR Dock (Stays cohesive all-dark!) */}
+            <div className="absolute inset-x-[72px] top-[1032px] rounded-[24px] border border-[#2A2D34] bg-[#181A1F] px-[44px] pb-[44px] pt-[36px]">
+              <div className="mb-[28px] flex items-baseline justify-between">
+                <span className="font-thai text-[24px] font-semibold text-[#F4F4F5]">ติดตามข่าวสารและเพจสาขา</span>
+                <span className="font-mono-badge text-[18px] text-[#A1A1AA]">CS MJU</span>
+              </div>
+              <div className="grid grid-cols-3 gap-[36px]">
+                {QRS.map((q) => (
+                  <div key={q.slug} className="flex flex-col items-center">
+                    <div className="flex h-[264px] w-full items-center justify-center rounded-[14px] border border-[#2F333B] bg-[#111214]">
+                      <QrImage slug={q.slug} size={226} variant="light" />
+                    </div>
+                    <div className="font-display mt-[16px] text-[24px] font-bold leading-tight text-white">
+                      {q.title}
+                    </div>
+                    <div className="font-thai mt-[4px] text-[19px] leading-tight text-[#A1A1AA]">
+                      {q.sub}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Footer with White Monochrome Seals directly on dark surface */}
+            <div className="absolute inset-x-[84px] bottom-[68px] flex items-center justify-between gap-[24px]">
+              <SealsRow size={44} mono="white" />
+              <div className="font-thai whitespace-nowrap text-right text-[20px] font-medium text-[#D4D4D8]">
+                {ORG_FOOTER}
+              </div>
             </div>
             <div
-              className="font-thai absolute left-[64px] top-[536px] max-w-[1112px] overflow-visible whitespace-nowrap px-[16px] pb-[20px] pt-[52px] font-bold leading-[1.45]"
-              style={{
-                fontSize: getNicknameFontPx(displayNick, 182),
-                color: isPlaceholderNick ? '#71717A' : '#FFFFFF',
-              }}
-            >
-              {displayNick}
-            </div>
-
-            <div className="absolute left-[84px] right-[84px] top-[876px] h-[2px] bg-[#27272A]" />
-            <div className="font-thai absolute left-[78px] top-[904px] max-w-[1088px] overflow-visible whitespace-nowrap px-[6px] pb-[10px] pt-[16px] text-[48px] font-semibold leading-[1.4] text-white">
-              {displayName}
-            </div>
-            <div className="font-thai absolute left-[84px] top-[986px] text-[28px] text-[#D4D4D8]">{displayYear}</div>
-
-            <div className="absolute inset-x-0 bottom-0 top-[1084px] bg-white">
-              <div
-                className="h-[8px] w-full"
-                style={{ backgroundColor: isStudioDark ? '#E4E4E7' : meta.colorHex }}
-              />
-              <div className="font-thai absolute left-[84px] top-[48px] text-[24px] font-semibold text-[#18181B]">
-                ติดตามข่าวสาร
-              </div>
-              <QrRow4 startX={84} y={122} totalW={1072} qrSize={222} titleColor="#09090B" subColor="#52525B" />
-              <div className="absolute left-[84px] right-[84px] top-[486px] h-[2px] bg-[#E4E4E7]" />
-              <div className="absolute inset-x-[84px] top-[524px] flex items-center justify-between gap-[24px]">
-                <SealsRow size={48} />
-                <div className="font-thai whitespace-nowrap text-right text-[20px] font-medium text-[#52525B]">{ORG_FOOTER}</div>
-              </div>
-            </div>
+              className="absolute inset-x-0 bottom-0 h-[14px]"
+              style={{ backgroundColor: isStudioDark ? '#F4F4F5' : meta.colorHex }}
+            />
           </>
         )}
 
-        {/* ================= 06 SWISS GRID (Refined 2px Grid + Calm QR Header) ================= */}
+        {/* ================= 06 ARCHIVAL GRID (Warm Paper Swiss Grid — Real '25' Block, Clear Punch Slot, Proportional QR Cells!) ================= */}
         {design === 'swissgrid' && (
           <>
-            <div className="absolute left-[48px] top-[506px] h-[318px] w-[1144px] bg-white" />
-            <div className="absolute left-[48px] top-[996px] h-[62px] w-[1144px] bg-[#E5E1D8]" />
-            <div className="absolute left-[48px] top-[1058px] h-[510px] w-[1144px] bg-white" />
+            {/* Inner Paper Cells */}
+            <div className="absolute left-[50px] top-[524px] h-[494px] w-[1140px] bg-white" />
+            <div className="absolute left-[50px] top-[1018px] h-[68px] w-[1140px] bg-[#E5E0D5]" />
+            <div className="absolute left-[50px] top-[1086px] h-[438px] w-[1140px] bg-white" />
 
+            {/* Meaningful '25TH' Edition Accent Block (replaces meaningless hardcoded '01') */}
             <div
-              className="absolute left-[50px] top-[198px] flex h-[308px] w-[308px] items-center justify-center"
+              className="absolute left-[50px] top-[214px] flex h-[310px] w-[310px] flex-col items-center justify-center"
               style={{ backgroundColor: meta.colorHex }}
             >
-              <div className="font-display text-[152px] font-bold leading-none" style={{ color: meta.textHex }}>
-                {meta.num}
+              <div className="font-display text-[146px] font-bold leading-none" style={{ color: meta.textHex }}>
+                25
+              </div>
+              <div
+                className="font-display mt-[10px] text-[22px] font-bold tracking-[0.22em]"
+                style={{ color: meta.subTextHex }}
+              >
+                STAFF
               </div>
             </div>
 
-            {/* Refined 2px #27272A structural grid */}
-            <div className="pointer-events-none absolute left-[48px] top-[96px] h-[2px] w-[1144px] bg-[#27272A]" />
-            <div className="pointer-events-none absolute left-[48px] top-[1688px] h-[2px] w-[1144px] bg-[#27272A]" />
-            <div className="pointer-events-none absolute left-[48px] top-[96px] h-[1594px] w-[2px] bg-[#27272A]" />
-            <div className="pointer-events-none absolute left-[1190px] top-[96px] h-[1594px] w-[2px] bg-[#27272A]" />
-            <div className="pointer-events-none absolute left-[48px] top-[196px] h-[2px] w-[1144px] bg-[#27272A]" />
-            <div className="pointer-events-none absolute left-[48px] top-[506px] h-[2px] w-[1144px] bg-[#27272A]" />
-            <div className="pointer-events-none absolute left-[48px] top-[824px] h-[2px] w-[1144px] bg-[#27272A]" />
-            <div className="pointer-events-none absolute left-[48px] top-[996px] h-[2px] w-[1144px] bg-[#27272A]" />
-            <div className="pointer-events-none absolute left-[48px] top-[1058px] h-[2px] w-[1144px] bg-[#27272A]" />
-            <div className="pointer-events-none absolute left-[48px] top-[1568px] h-[2px] w-[1144px] bg-[#27272A]" />
-            <div className="pointer-events-none absolute left-[880px] top-[96px] h-[102px] w-[2px] bg-[#27272A]" />
-            <div className="pointer-events-none absolute left-[358px] top-[196px] h-[312px] w-[2px] bg-[#27272A]" />
-            <div className="pointer-events-none absolute left-[792px] top-[824px] h-[174px] w-[2px] bg-[#27272A]" />
-            <div className="pointer-events-none absolute left-[992px] top-[824px] h-[174px] w-[2px] bg-[#27272A]" />
+            {/* Crisp Editorial Grid Rules (top border drops cleanly below lanyard hole!) */}
+            <div className="pointer-events-none absolute left-[48px] top-[106px] h-[2px] w-[1144px] bg-[#27272A]" />
+            <div className="pointer-events-none absolute left-[48px] top-[1674px] h-[2px] w-[1144px] bg-[#27272A]" />
+            <div className="pointer-events-none absolute left-[48px] top-[106px] h-[1570px] w-[2px] bg-[#27272A]" />
+            <div className="pointer-events-none absolute left-[1190px] top-[106px] h-[1570px] w-[2px] bg-[#27272A]" />
+            <div className="pointer-events-none absolute left-[48px] top-[212px] h-[2px] w-[1144px] bg-[#27272A]" />
+            <div className="pointer-events-none absolute left-[48px] top-[524px] h-[2px] w-[1144px] bg-[#27272A]" />
+            <div className="pointer-events-none absolute left-[48px] top-[1018px] h-[2px] w-[1144px] bg-[#27272A]" />
+            <div className="pointer-events-none absolute left-[48px] top-[1086px] h-[2px] w-[1144px] bg-[#27272A]" />
+            <div className="pointer-events-none absolute left-[48px] top-[1524px] h-[2px] w-[1144px] bg-[#27272A]" />
+            <div className="pointer-events-none absolute left-[870px] top-[106px] h-[108px] w-[2px] bg-[#27272A]" />
+            <div className="pointer-events-none absolute left-[360px] top-[212px] h-[314px] w-[2px] bg-[#27272A]" />
+            <div className="pointer-events-none absolute left-[429px] top-[1086px] h-[438px] w-[2px] bg-[#D6D3D1]" />
+            <div className="pointer-events-none absolute left-[809px] top-[1086px] h-[438px] w-[2px] bg-[#D6D3D1]" />
 
+            {/* Header Row */}
             <img
               key="b6-black"
               src="/assets/logo-black.png"
               alt="COMCAMP 25TH"
-              className="absolute left-[82px] top-[120px] h-[52px] w-auto object-contain"
+              className="absolute left-[82px] top-[134px] h-[50px] w-auto object-contain"
             />
-            <div className="absolute left-[882px] top-[98px] flex h-[98px] w-[308px] items-center justify-center">
-              <span className="font-thai text-[22px] font-semibold text-[#27272A]">{CAMP_DATE}</span>
+            <div className="absolute left-[872px] top-[108px] flex h-[104px] w-[318px] items-center justify-center">
+              <span className="font-thai text-[23px] font-semibold text-[#18181B]">{CAMP_DATE}</span>
             </div>
 
-            <div className="font-thai absolute left-[402px] top-[252px] text-[22px] font-medium text-[#71717A]">
-              ฝ่าย
-            </div>
-            <div
-              className={`absolute left-[398px] top-[300px] font-bold leading-none text-[#111111] ${meta.titleFont === 'display' ? 'font-display text-[124px]' : 'font-thai text-[104px]'}`}
-            >
-              {roleShortTitle}
-            </div>
-
-            <div className="font-thai absolute inset-x-[60px] top-[540px] text-center text-[22px] font-medium text-[#71717A]">
-              ชื่อเล่น
-            </div>
-            <div
-              className="font-thai absolute inset-x-[56px] top-[540px] overflow-visible whitespace-nowrap px-[20px] pb-[20px] pt-[52px] text-center font-bold leading-[1.45]"
-              style={{
-                fontSize: getNicknameFontPx(displayNick, 166),
-                color: isPlaceholderNick ? '#A1A1AA' : '#111111',
-              }}
-            >
-              {displayNick}
-            </div>
-
-            <div className="font-thai absolute left-[80px] top-[848px] text-[18px] font-medium text-[#71717A]">
-              ชื่อ-นามสกุล
-            </div>
-            <div className="font-thai absolute left-[74px] top-[868px] max-w-[706px] overflow-visible whitespace-nowrap px-[6px] pb-[10px] pt-[14px] text-[38px] font-semibold leading-[1.4] text-[#111111]">
-              {displayName}
-            </div>
-            <div className="font-thai absolute left-[80px] top-[938px] text-[20px] text-[#52525B]">
-              สาขาวิชาวิทยาการคอมพิวเตอร์
-            </div>
-
-            <div className="absolute left-[794px] top-[826px] flex h-[170px] w-[198px] flex-col items-center justify-center">
-              <div className="font-thai text-[18px] font-medium text-[#71717A]">ชั้นปี</div>
-              <div className="font-thai mt-[8px] text-[46px] font-bold leading-none text-[#111111]">
-                {year && year !== '?' ? `ปี ${year}` : '—'}
+            {/* Department Cell (filled with real subEN metadata) */}
+            <div className="absolute left-[402px] right-[82px] top-[214px] flex h-[310px] flex-col justify-center">
+              <div className="flex items-center justify-between">
+                <span className="font-thai text-[23px] font-medium text-[#71717A]">ฝ่าย</span>
+                <span className="font-mono-badge text-[18px] font-bold text-[#71717A]">COMCAMP 25TH</span>
               </div>
-            </div>
-            <div className="absolute left-[994px] top-[826px] flex h-[170px] w-[196px] flex-col items-center justify-center">
-              <div className="font-thai text-[18px] font-medium text-[#71717A]">ลำดับฝ่าย</div>
-              <div className="font-display mt-[10px] text-[46px] font-bold leading-none text-[#111111]">
-                {meta.num}
+              <div
+                className={`mt-[8px] font-bold leading-none text-[#111111] ${meta.titleFont === 'display' ? 'font-display text-[130px]' : 'font-thai text-[104px]'}`}
+              >
+                {roleShortTitle}
+              </div>
+              <div className="font-display mt-[18px] text-[22px] font-bold tracking-[0.10em] text-[#52525B]">
+                {meta.subEN}
               </div>
             </div>
 
-            <div className="absolute left-[80px] right-[80px] top-[996px] flex h-[62px] items-center justify-between">
-              <span className="font-thai text-[22px] font-semibold text-[#27272A]">ติดตามข่าวสาร</span>
-              <span className="font-thai text-[18px] font-medium text-[#52525B]">Comcamp 25th • CS MJU</span>
+            {/* Nickname Cell */}
+            <div className="absolute left-[50px] top-[524px] flex h-[494px] w-[1140px] flex-col items-center justify-center px-[44px]">
+              <div className="font-thai text-[23px] font-medium tracking-[0.04em] text-[#71717A]">
+                ชื่อเล่น
+              </div>
+              <div
+                className="font-prompt mt-[10px] w-full overflow-visible whitespace-nowrap pb-[18px] pt-[18px] text-center font-bold leading-[1.35]"
+                style={{
+                  fontSize: getNicknameFontPx(displayNick, 266),
+                  color: isPlaceholderNick ? '#A1A1AA' : '#111111',
+                }}
+              >
+                {displayNick}
+              </div>
+              <div className="font-thai mt-[18px] text-[21px] font-medium text-[#52525B]">
+                {ORG_SHORT}
+              </div>
             </div>
 
-            <QrGrid2x2 startX={48} startY={1058} cellW={572} cellH={255} qrSize={194} lineHex="#D4D4D8" />
+            {/* Section Strip */}
+            <div className="absolute left-[82px] right-[82px] top-[1018px] flex h-[68px] items-center justify-between">
+              <span className="font-thai text-[23px] font-bold text-[#18181B]">ติดตามข่าวสารและเพจสาขา</span>
+              <span className="font-display text-[19px] font-bold tracking-[0.08em] text-[#52525B]">CS MJU • 2027</span>
+            </div>
 
-            <div className="absolute left-[80px] right-[80px] top-[1568px] flex h-[120px] items-center justify-between gap-[24px]">
+            {/* Tight, Proportional 3-Column QR Cells */}
+            <div className="absolute left-[50px] top-[1086px] grid h-[438px] w-[1140px] grid-cols-3">
+              {QRS.map((q) => (
+                <div key={q.slug} className="flex flex-col items-center justify-center px-[24px]">
+                  <QrImage slug={q.slug} size={252} variant="dark" />
+                  <div className="font-display mt-[20px] text-[25px] font-bold leading-tight text-[#111111]">
+                    {q.title}
+                  </div>
+                  <div className="font-thai mt-[4px] text-[20px] leading-tight text-[#52525B]">
+                    {q.sub}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Footer Cell */}
+            <div className="absolute left-[82px] right-[82px] top-[1524px] flex h-[150px] items-center justify-between gap-[24px]">
               <SealsRow size={48} />
-              <div className="font-thai whitespace-nowrap text-right text-[20px] font-medium text-[#27272A]">
+              <div className="font-thai whitespace-nowrap text-right text-[20px] font-medium text-[#18181B]">
                 {ORG_FOOTER}
               </div>
             </div>
 
-            <div className="absolute inset-x-0 bottom-0 h-[28px]" style={{ backgroundColor: meta.colorHex }} />
+            <div className="absolute inset-x-0 bottom-0 h-[24px]" style={{ backgroundColor: meta.colorHex }} />
           </>
         )}
 
-        {/* Optional centered lanyard punch slot guide (now aligned identically across ALL 6!) */}
+        {/* ================= 07 MONO TECH (Clean Modern Dev Conference Badge — ZERO AI Cyber/Glow/Chamfer Clichés!) ================= */}
+        {design === 'techid' && (
+          <>
+            {/* Subtle Precision Dot Grid */}
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                backgroundImage: 'radial-gradient(rgba(148,163,184,0.16) 1.6px, transparent 1.6px)',
+                backgroundSize: '36px 36px',
+              }}
+            />
+
+            {/* Top Color Tab Accent */}
+            <div className="absolute inset-x-0 top-0 h-[16px]" style={{ backgroundColor: monoTechAccent }} />
+
+            {/* Clean Architectural Outer Hairline */}
+            <div className="pointer-events-none absolute inset-x-[60px] bottom-[60px] top-[98px] rounded-[20px] border border-[#24324B]" />
+
+            {/* Header */}
+            <div className="absolute inset-x-[100px] top-[138px] flex items-center justify-between">
+              <img key="b7-white" src="/assets/logo-white.png" alt="COMCAMP 25TH" className="h-[46px] w-auto object-contain" />
+              <div className="font-mono-badge text-[20px] font-medium text-[#94A3B8]">
+                {CAMP_DATE}
+              </div>
+            </div>
+
+            <div className="absolute inset-x-[100px] top-[218px] h-[1px] bg-[#24324B]" />
+
+            {/* Left-Bordered Clean Role Block (no chamfered sci-fi box!) */}
+            <div
+              className="absolute inset-x-[100px] top-[256px] flex items-end justify-between border-l-[8px] py-[10px] pl-[36px]"
+              style={{ borderColor: monoTechAccent }}
+            >
+              <div>
+                <div className="font-thai text-[23px] font-medium text-[#94A3B8]">ฝ่าย</div>
+                <div
+                  className={`mt-[8px] font-bold leading-none text-white ${meta.titleFont === 'display' ? 'font-display text-[128px]' : 'font-prompt text-[104px]'}`}
+                >
+                  {roleShortTitle}
+                </div>
+              </div>
+              <div className="pb-[8px] text-right">
+                <div className="font-mono-badge text-[20px] font-bold" style={{ color: monoTechAccent }}>
+                  COMCAMP 25TH
+                </div>
+                <div className="font-mono-badge mt-[6px] text-[17px] text-[#94A3B8]">
+                  {meta.subShortEN}
+                </div>
+              </div>
+            </div>
+
+            <div className="absolute inset-x-[100px] top-[474px] h-[1px] bg-[#24324B]" />
+
+            {/* Open High-Contrast Dark Canvas for Nickname (No Nested Card Box!) */}
+            <div className="absolute inset-x-[100px] top-[474px] flex h-[544px] flex-col items-center justify-center">
+              {/* Crisp subtle registration ticks */}
+              <div className="pointer-events-none absolute left-0 top-[28px] h-[14px] w-[14px] border-l-[2px] border-t-[2px] border-[#334155]" />
+              <div className="pointer-events-none absolute right-0 top-[28px] h-[14px] w-[14px] border-r-[2px] border-t-[2px] border-[#334155]" />
+              <div className="pointer-events-none absolute bottom-[28px] left-0 h-[14px] w-[14px] border-b-[2px] border-l-[2px] border-[#334155]" />
+              <div className="pointer-events-none absolute bottom-[28px] right-0 h-[14px] w-[14px] border-b-[2px] border-r-[2px] border-[#334155]" />
+
+              <div className="font-mono-badge text-[21px] font-medium tracking-[0.08em] text-[#94A3B8]">
+                ชื่อเล่น
+              </div>
+              <div
+                className="font-prompt mt-[12px] w-full overflow-visible whitespace-nowrap px-[16px] pb-[20px] pt-[18px] text-center font-bold leading-[1.35]"
+                style={{
+                  fontSize: getNicknameFontPx(displayNick, 268),
+                  color: isPlaceholderNick ? '#94A3B8' : '#FFFFFF',
+                }}
+              >
+                {displayNick}
+              </div>
+              <div className="mt-[22px] h-[3px] w-[120px]" style={{ backgroundColor: monoTechAccent }} />
+              <div className="font-thai mt-[20px] text-[22px] font-medium text-[#CBD5E1]">
+                {ORG_SHORT}
+              </div>
+            </div>
+
+            <div className="absolute inset-x-[100px] top-[1018px] h-[1px] bg-[#24324B]" />
+
+            {/* Clean Monospace QR Row */}
+            <div className="absolute inset-x-[100px] top-[1056px]">
+              <div className="mb-[26px] flex items-center justify-between">
+                <span className="font-thai text-[23px] font-semibold text-[#F8FAFC]">ติดตามข่าวสารและเพจสาขา</span>
+                <span className="font-mono-badge text-[18px]" style={{ color: monoTechAccent }}>
+                  STAFF PASS
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-[32px]">
+                {QRS.map((q) => (
+                  <div
+                    key={q.slug}
+                    className="flex flex-col items-center rounded-[16px] border border-[#24324B] bg-[#111C30] px-[18px] pb-[22px] pt-[24px]"
+                  >
+                    <QrImage slug={q.slug} size={222} variant="light" />
+                    <div className="font-mono-badge mt-[18px] text-[21px] font-bold leading-tight text-white">
+                      {q.title}
+                    </div>
+                    <div className="font-thai mt-[4px] text-[18px] leading-tight text-[#94A3B8]">
+                      {q.sub}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Footer with White Monochrome Seals directly on navy canvas (NO white sticker pill!) */}
+            <div className="absolute bottom-[98px] left-[100px] right-[100px] flex items-center justify-between gap-[24px]">
+              <SealsRow size={42} mono="white" />
+              <div className="font-thai whitespace-nowrap text-right text-[19px] font-medium text-[#CBD5E1]">
+                {ORG_FOOTER}
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* ================= 08 MAGAZINE (Bold 4-Side Poster Frame + Cover Masthead + Numbered 01/02/03 QR Index) ================= */}
+        {design === 'magazine' && (
+          <>
+            {/* Inner Crisp White Paper Sheet framed by Full-Bleed Accent Border */}
+            <div className="absolute inset-[34px] flex flex-col bg-white px-[60px] pb-[50px] pt-[84px]">
+              {/* Magazine Masthead */}
+              <div className="flex items-center justify-between border-b-[3px] border-[#0F172A] pb-[20px]">
+                <img key="b8-black" src="/assets/logo-black.png" alt="COMCAMP 25TH" className="h-[46px] w-auto object-contain" />
+                <div className="text-right">
+                  <div className="font-display text-[20px] font-bold tracking-[0.14em] text-[#0F172A]">
+                    STAFF EDITION
+                  </div>
+                  <div className="font-thai text-[18px] font-medium text-[#52525B]">{CAMP_DATE}</div>
+                </div>
+              </div>
+
+              {/* Cover Title Block */}
+              <div className="mt-[40px] flex items-end justify-between border-b-[2px] border-[#E4E4E7] pb-[34px]">
+                <div>
+                  <span
+                    className="font-thai inline-block px-[16px] py-[4px] text-[22px] font-bold"
+                    style={{ backgroundColor: meta.colorHex, color: meta.textHex }}
+                  >
+                    ฝ่าย
+                  </span>
+                  <div
+                    className={`mt-[14px] font-bold leading-none text-[#0F172A] ${meta.titleFont === 'display' ? 'font-display text-[134px]' : 'font-prompt text-[108px]'}`}
+                  >
+                    {roleShortTitle}
+                  </div>
+                </div>
+                <div className="pb-[8px] text-right">
+                  <div
+                    className="font-display text-[76px] font-bold leading-none"
+                    style={{ color: meta.titleColorOnLight }}
+                  >
+                    25TH
+                  </div>
+                  <div className="font-display mt-[6px] text-[18px] font-bold tracking-[0.10em] text-[#52525B]">
+                    {meta.subShortEN}
+                  </div>
+                </div>
+              </div>
+
+              {/* Editorial Nickname Feature */}
+              <div className="flex flex-1 flex-col items-center justify-center">
+                <div className="font-thai text-[23px] font-medium tracking-[0.06em] text-[#71717A]">
+                  ชื่อเล่น
+                </div>
+                <div
+                  className="font-prompt mt-[10px] w-full overflow-visible whitespace-nowrap px-[12px] pb-[18px] pt-[18px] text-center font-bold leading-[1.34]"
+                  style={{
+                    fontSize: getNicknameFontPx(displayNick, 266),
+                    color: isPlaceholderNick ? '#A1A1AA' : '#0F172A',
+                  }}
+                >
+                  {displayNick}
+                </div>
+                <div className="font-thai mt-[12px] text-[21px] font-medium text-[#52525B]">
+                  {ORG_SHORT}
+                </div>
+              </div>
+
+              {/* Numbered Editorial QR Index Bar */}
+              <div className="border-t-[3px] border-[#0F172A] pt-[28px]">
+                <div className="mb-[22px] flex items-baseline justify-between">
+                  <span className="font-thai text-[23px] font-bold text-[#0F172A]">ติดตามข่าวสารและเพจสาขา</span>
+                  <span className="font-display text-[18px] font-bold tracking-[0.12em] text-[#71717A]">01 — 03</span>
+                </div>
+                <div className="grid grid-cols-3 gap-[32px]">
+                  {QRS.map((q) => (
+                    <div key={q.slug} className="flex flex-col">
+                      <div className="mb-[10px] flex items-baseline justify-between border-b border-[#D4D4D8] pb-[6px]">
+                        <span className="font-display text-[20px] font-bold" style={{ color: meta.titleColorOnLight }}>
+                          {q.index}
+                        </span>
+                        <span className="font-thai text-[18px] text-[#52525B]">{q.sub}</span>
+                      </div>
+                      <div className="flex justify-center rounded-[10px] bg-[#F8FAFC] p-[18px]">
+                        <QrImage slug={q.slug} size={222} variant="dark" />
+                      </div>
+                      <div className="font-display mt-[12px] text-center text-[23px] font-bold leading-tight text-[#0F172A]">
+                        {q.title}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Footer */}
+              <div className="mt-[44px] flex items-center justify-between gap-[20px] border-t border-[#E4E4E7] pt-[28px]">
+                <SealsRow size={42} />
+                <div className="font-thai whitespace-nowrap text-right text-[18px] font-medium text-[#52525B]">
+                  {ORG_FOOTER}
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* ================= 09 DUAL SPLIT (Asymmetric Hero Left + Full-Height Right QR Dock — ZERO Dead Space!) ================= */}
+        {design === 'splitribbon' && (
+          <>
+            {/* LEFT HERO COLUMN (826px) — Pure Logo, Department, Giant Nickname & Seals */}
+            <div className="absolute inset-y-0 left-0 flex w-[826px] flex-col justify-between px-[72px] pb-[72px] pt-[124px]">
+              {/* Top Brand + Date */}
+              <div>
+                <div className="flex items-center justify-between">
+                  <img key="b9-black" src="/assets/logo-black.png" alt="COMCAMP 25TH" className="h-[46px] w-auto object-contain" />
+                </div>
+                <div className="mt-[18px] flex items-center gap-[16px]">
+                  <span className="font-thai text-[21px] font-semibold text-[#475569]">{CAMP_DATE}</span>
+                  <span className="h-[1px] flex-1 bg-[#CBD5E1]" />
+                  <span className="font-display text-[19px] font-bold tracking-[0.14em] text-[#475569]">STAFF</span>
+                </div>
+
+                {/* Department Lockup */}
+                <div className="mt-[76px]">
+                  <div className="flex items-center gap-[12px]">
+                    <span className="h-[14px] w-[14px] rounded-full" style={{ backgroundColor: meta.colorHex }} />
+                    <span className="font-thai text-[24px] font-semibold text-[#64748B]">ฝ่าย</span>
+                  </div>
+                  <div
+                    className={`mt-[12px] font-bold leading-none ${meta.titleFont === 'display' ? 'font-display text-[128px]' : 'font-thai text-[98px]'}`}
+                    style={{ color: meta.titleColorOnLight }}
+                  >
+                    {roleShortTitle}
+                  </div>
+                  <div className="font-display mt-[16px] text-[21px] font-bold tracking-[0.12em] text-[#64748B]">
+                    {meta.subEN}
+                  </div>
+                </div>
+              </div>
+
+              {/* Massive Unobstructed Nickname Centerpiece */}
+              <div className="my-auto border-y-[2px] border-[#E2E8F0] py-[78px]">
+                <div className="font-thai text-[24px] font-medium text-[#64748B]">ชื่อเล่น</div>
+                <div
+                  className="font-prompt mt-[14px] w-full overflow-visible whitespace-nowrap pb-[18px] pt-[18px] font-bold leading-[1.35]"
+                  style={{
+                    fontSize: getNicknameFontPx(displayNick, 250, true),
+                    color: isPlaceholderNick ? '#94A3B8' : '#0F172A',
+                  }}
+                >
+                  {displayNick}
+                </div>
+                <div className="mt-[28px] h-[8px] w-[132px]" style={{ backgroundColor: meta.colorHex }} />
+              </div>
+
+              {/* Left Footer */}
+              <div>
+                <SealsRow size={48} />
+                <div className="font-thai mt-[22px] text-[21px] font-medium text-[#475569]">
+                  {ORG_FOOTER}
+                </div>
+              </div>
+            </div>
+
+            {/* RIGHT FULL-HEIGHT VERTICAL QR DOCK (414px) — All 3 QRs Stacked Evenly Top-to-Bottom */}
+            <div
+              className="absolute inset-y-0 right-0 flex w-[414px] flex-col items-center justify-between px-[42px] pb-[68px] pt-[108px]"
+              style={{ backgroundColor: meta.colorHex }}
+            >
+              <div className="w-full text-center">
+                <div className="font-display text-[22px] font-bold tracking-[0.14em]" style={{ color: meta.textHex }}>
+                  FOLLOW US
+                </div>
+                <div className="font-thai mt-[6px] text-[22px] font-medium" style={{ color: meta.subTextHex }}>
+                  ติดตามข่าวสารและเพจสาขา
+                </div>
+              </div>
+
+              <div className="flex w-full flex-col gap-[36px]">
+                {QRS.map((q) => (
+                  <div
+                    key={q.slug}
+                    className="flex w-full flex-col items-center rounded-[22px] bg-white px-[20px] pb-[20px] pt-[24px]"
+                  >
+                    <QrImage slug={q.slug} size={236} variant="dark" />
+                    <div className="font-display mt-[14px] text-[24px] font-bold leading-tight text-[#0F172A]">
+                      {q.title}
+                    </div>
+                    <div className="font-thai mt-[2px] text-[18px] leading-tight text-[#52525B]">
+                      {q.sub}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="font-display text-[28px] font-bold tracking-[0.16em]" style={{ color: meta.textHex }}>
+                COMCAMP 25TH
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* ================= 10 COLLECTOR PASS (Rich Tonal Poster + Open Giant White Name + Wallet-Style White QR Sheet!) ================= */}
+        {design === 'collectorcard' && (
+          <>
+            {/* Rich Architectural Tonal Background (No Blurry Aurora SaaS Blobs!) */}
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background: isStudioDark
+                  ? 'linear-gradient(165deg, #1E293B 0%, #0F172A 55%, #090D16 100%)'
+                  : meta.lightBanner
+                    ? 'linear-gradient(165deg, #FEF08A 0%, #FACC15 55%, #EAB308 100%)'
+                    : `linear-gradient(165deg, ${meta.colorHex} 0%, ${darkenHex(meta.colorHex, 0.42)} 58%, ${darkenHex(meta.colorHex, 0.22)} 100%)`,
+              }}
+            />
+
+            {/* Giant Cropped Editorial '25TH' Watermark Typography */}
+            <div
+              className="font-display pointer-events-none absolute right-[-36px] top-[156px] whitespace-nowrap text-[340px] font-bold leading-none tracking-[-0.05em]"
+              style={{ color: meta.lightBanner ? 'rgba(15,23,42,0.09)' : 'rgba(255,255,255,0.08)' }}
+            >
+              25
+            </div>
+
+            {/* Subtle Top Accent Bar */}
+            <div
+              className="absolute inset-x-0 top-0 h-[14px]"
+              style={{ backgroundColor: isStudioDark ? '#F8FAFC' : meta.lightBanner ? '#0F172A' : meta.accentHex }}
+            />
+
+            {/* Top Masthead */}
+            <div className="absolute inset-x-[84px] top-[118px] flex items-center justify-between">
+              <img key="b10-logo" src={logoSrc} alt="COMCAMP 25TH" className="h-[48px] w-auto object-contain" />
+              <div
+                className="font-thai text-[22px] font-semibold"
+                style={{ color: meta.lightBanner ? '#1E293B' : 'rgba(255,255,255,0.88)' }}
+              >
+                {CAMP_DATE}
+              </div>
+            </div>
+
+            {/* Clean Open Department Title (Zero Glass Boxes!) */}
+            <div className="absolute inset-x-[84px] top-[236px]">
+              <div
+                className="font-thai text-[24px] font-medium"
+                style={{ color: meta.lightBanner ? '#334155' : 'rgba(255,255,255,0.82)' }}
+              >
+                ฝ่าย
+              </div>
+              <div
+                className={`mt-[8px] font-bold leading-none ${meta.titleFont === 'display' ? 'font-display text-[134px]' : 'font-prompt text-[110px]'}`}
+                style={{ color: meta.lightBanner ? '#0F172A' : '#FFFFFF' }}
+              >
+                {roleShortTitle}
+              </div>
+              <div
+                className="font-display mt-[16px] text-[22px] font-bold tracking-[0.14em]"
+                style={{ color: meta.lightBanner ? '#334155' : 'rgba(255,255,255,0.78)' }}
+              >
+                {meta.subEN}
+              </div>
+            </div>
+
+            {/* Giant Open Nickname Stage */}
+            <div className="absolute inset-x-[84px] top-[538px] flex h-[438px] flex-col items-center justify-center">
+              <div
+                className="font-thai text-[24px] font-medium tracking-[0.06em]"
+                style={{ color: meta.lightBanner ? '#334155' : 'rgba(255,255,255,0.75)' }}
+              >
+                ชื่อเล่น
+              </div>
+              <div
+                className="font-prompt mt-[10px] w-full overflow-visible whitespace-nowrap px-[16px] pb-[20px] pt-[20px] text-center font-bold leading-[1.34]"
+                style={{
+                  fontSize: getNicknameFontPx(displayNick, 274),
+                  color: isPlaceholderNick
+                    ? meta.lightBanner
+                      ? 'rgba(15,23,42,0.45)'
+                      : 'rgba(255,255,255,0.52)'
+                    : meta.lightBanner
+                      ? '#0F172A'
+                      : '#FFFFFF',
+                }}
+              >
+                {displayNick}
+              </div>
+              <div
+                className="mt-[22px] h-[5px] w-[144px] rounded-full"
+                style={{ backgroundColor: isStudioDark ? '#FFFFFF' : meta.lightBanner ? '#0F172A' : meta.accentHex }}
+              />
+            </div>
+
+            {/* Sleek Wallet-Style Solid White Bottom Sheet — Crisp QR Scanning + Natural Color Seals */}
+            <div className="absolute inset-x-[56px] bottom-[56px] top-[1024px] flex flex-col justify-between rounded-[32px] bg-white px-[54px] pb-[48px] pt-[44px]">
+              <div>
+                <div className="mb-[30px] flex items-center justify-between">
+                  <span className="font-thai text-[25px] font-bold text-[#0F172A]">ติดตามข่าวสารและเพจสาขา</span>
+                  <span
+                    className="font-display rounded-full px-[18px] py-[5px] text-[18px] font-bold tracking-[0.08em]"
+                    style={{ backgroundColor: isStudioDark ? '#0F172A' : meta.colorHex, color: meta.lightBanner ? '#0F172A' : '#FFFFFF' }}
+                  >
+                    COMCAMP 25TH
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-3 gap-[38px]">
+                  {QRS.map((q) => (
+                    <div key={q.slug} className="flex flex-col items-center">
+                      <div className="flex h-[268px] w-full items-center justify-center rounded-[20px] bg-[#F8FAFC] ring-1 ring-[#E2E8F0]">
+                        <QrImage slug={q.slug} size={228} variant="dark" />
+                      </div>
+                      <div className="font-display mt-[16px] text-[24px] font-bold leading-tight text-[#0F172A]">
+                        {q.title}
+                      </div>
+                      <div className="font-thai mt-[4px] text-[19px] leading-tight text-[#64748B]">
+                        {q.sub}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-[24px] border-t-[2px] border-[#F1F5F9] pt-[30px]">
+                <SealsRow size={46} />
+                <div className="font-thai whitespace-nowrap text-right text-[20px] font-medium text-[#475569]">
+                  {ORG_FOOTER}
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* Optional centered lanyard punch slot guide */}
         {showPunchGuide && (
           <div
-            className={`pointer-events-none absolute left-[525px] top-[40px] h-[26px] w-[190px] rounded-full border-[2px] ${
-              design === 'nightpass' ? 'border-[#52525B] bg-[#141518]' : 'border-[#A1A1AA] bg-white/95'
+            className={`pointer-events-none absolute left-[525px] top-[38px] h-[26px] w-[190px] rounded-full border-[2px] ${
+              isDarkPunchSlot
+                ? 'border-white/35 bg-black/50'
+                : 'border-[#A1A1AA] bg-white/95'
             }`}
           />
         )}

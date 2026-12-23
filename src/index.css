@@ -3,6 +3,7 @@
 @theme {
   --font-thai: "IBM Plex Sans Thai", sans-serif;
   --font-display: "Chakra Petch", "IBM Plex Sans Thai", sans-serif;
+  --font-prompt: "Prompt", "IBM Plex Sans Thai", sans-serif;
   --font-mono-badge: "JetBrains Mono", "Consolas", "IBM Plex Sans Thai", ui-monospace, monospace;
 }
 
@@ -21,6 +22,10 @@
 
 .font-display {
   font-family: "Chakra Petch", "IBM Plex Sans Thai", sans-serif;
+}
+
+.font-prompt {
+  font-family: "Prompt", "IBM Plex Sans Thai", sans-serif;
 }
 
 .font-mono-badge {
