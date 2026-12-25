@@ -48,8 +48,6 @@ const BADGE_DESIGNS: { id: BadgeDesignId; label: string; shortLabel: string; des
   { id: 'swissgrid', label: 'แบบ 6 Archival Grid', shortLabel: '#6', desc: 'กริดกระดาษอุ่น บล็อก 25TH' },
   { id: 'techid', label: 'แบบ 7 Mono Tech', shortLabel: '#7', desc: 'สไตล์งานเทค เรียบคม โมโนสเปซ' },
   { id: 'magazine', label: 'แบบ 8 Magazine', shortLabel: '#8', desc: 'กรอบโปสเตอร์ 4 ด้าน ดัชนี 01–03' },
-  { id: 'splitribbon', label: 'แบบ 9 Dual Split', shortLabel: '#9', desc: 'แบ่งซ้ายชื่อเด่น ขวาแถบ 3 QR เต็มสูง' },
-  { id: 'collectorcard', label: 'แบบ 10 Collector Pass', shortLabel: '#10', desc: 'ไล่เฉดเข้ม ชื่อเปิดโล่ง ถาดขาวมน' },
 ]
 
 const CONTACTS = [
@@ -762,7 +760,7 @@ export function App() {
                       className="w-full rounded-md border border-stone-300 bg-white px-3.5 py-2.5 text-lg font-bold text-stone-900 outline-none transition placeholder:font-normal placeholder:text-stone-300 focus:border-stone-900 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-500"
                     />
                     <p className="mt-1 text-[11px] text-stone-500">
-                      พิมพ์แล้วป้ายทั้ง 10 แบบจะอัปเดตทันที กลับมาแก้ได้จนกว่าแอดมินจะปิดระบบ
+                      พิมพ์แล้วป้ายทั้ง 8 แบบจะอัปเดตทันที กลับมาแก้ได้จนกว่าแอดมินจะปิดระบบ
                     </p>
                   </div>
 
@@ -817,13 +815,13 @@ export function App() {
             </form>
           </section>
 
-          {/* RIGHT: All 10 Badge Designs */}
+          {/* RIGHT: All 8 Badge Designs */}
           <section id="badge-preview-section" className="scroll-mt-20 rounded-lg border border-stone-300/80 bg-white p-3.5 sm:p-5">
             {/* Preview Toolbar */}
             <div className="mb-4 flex flex-col gap-3 border-b border-slate-100 pb-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
               <div>
                 <h2 className="flex flex-wrap items-center gap-2 text-sm font-bold text-slate-900 sm:text-base">
-                  ตัวอย่างป้ายสตาฟทั้ง 10 แบบ
+                  ตัวอย่างป้ายสตาฟทั้ง 8 แบบ
                   <span
                     className="rounded-full px-2 py-0.5 text-[11px] font-bold"
                     style={{
@@ -869,7 +867,7 @@ export function App() {
                   >
                     <Grid2x2 className="h-3.5 w-3.5" />
                     <span className="sm:hidden">ทั้งหมด</span>
-                    <span className="hidden sm:inline">ทั้ง 10 แบบ</span>
+                    <span className="hidden sm:inline">ทั้ง 8 แบบ</span>
                   </button>
                   {BADGE_DESIGNS.map((d) => (
                     <button
@@ -963,7 +961,7 @@ export function App() {
                       className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                     >
                       <Grid2x2 className="h-3.5 w-3.5" />
-                      กลับดูครบ 10 แบบ
+                      กลับดูครบ 8 แบบ
                     </button>
                   </div>
                 </div>
@@ -1021,7 +1019,7 @@ export function App() {
           href="#badge-preview-section"
           className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3.5 py-2.5 text-xs font-bold text-white shadow-lg ring-1 ring-white/10 transition active:scale-95 lg:hidden"
         >
-          <span>ดูป้ายทั้ง 10 แบบ</span>
+          <span>ดูป้ายทั้ง 8 แบบ</span>
           <ArrowDown className="h-3.5 w-3.5" />
         </a>
       )}

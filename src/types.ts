@@ -16,8 +16,6 @@ export type BadgeDesignId =
   | 'swissgrid'
   | 'techid'
   | 'magazine'
-  | 'splitribbon'
-  | 'collectorcard'
 
 export interface StaffRecord {
   id: string
