@@ -140,6 +140,15 @@ function darkenHex(hex: string, factor = 0.28): string {
   return `rgb(${r}, ${g}, ${b})`
 }
 
+function lightenHex(hex: string, amount = 0.42): string {
+  const clean = hex.replace('#', '')
+  const num = parseInt(clean, 16)
+  const r = Math.min(255, Math.round(((num >> 16) & 255) + (255 - ((num >> 16) & 255)) * amount))
+  const g = Math.min(255, Math.round(((num >> 8) & 255) + (255 - ((num >> 8) & 255)) * amount))
+  const b = Math.min(255, Math.round((num & 255) + (255 - (num & 255)) * amount))
+  return `rgb(${r}, ${g}, ${b})`
+}
+
 export function BadgePreview({
   design,
   role,
@@ -1234,7 +1243,7 @@ export function BadgePreview({
                 background: isStudioDark
                   ? 'linear-gradient(165deg, #1E293B 0%, #0F172A 55%, #090D16 100%)'
                   : meta.lightBanner
-                    ? 'linear-gradient(165deg, #FEF08A 0%, #FACC15 55%, #EAB308 100%)'
+                    ? `linear-gradient(165deg, ${lightenHex(meta.colorHex, 0.44)} 0%, ${meta.colorHex} 55%, ${darkenHex(meta.colorHex, 0.90)} 100%)`
                     : `linear-gradient(165deg, ${meta.colorHex} 0%, ${darkenHex(meta.colorHex, 0.42)} 58%, ${darkenHex(meta.colorHex, 0.22)} 100%)`,
               }}
             />
@@ -1258,7 +1267,7 @@ export function BadgePreview({
               <img key="b10-logo" src={logoSrc} alt="COMCAMP 25TH" className="h-[48px] w-auto object-contain" />
               <div
                 className="font-thai text-[22px] font-semibold"
-                style={{ color: meta.lightBanner ? '#1E293B' : 'rgba(255,255,255,0.88)' }}
+                style={{ color: meta.lightBanner ? meta.subTextHex : 'rgba(255,255,255,0.88)' }}
               >
                 {CAMP_DATE}
               </div>
@@ -1268,7 +1277,7 @@ export function BadgePreview({
             <div className="absolute inset-x-[84px] top-[236px]">
               <div
                 className="font-thai text-[24px] font-medium"
-                style={{ color: meta.lightBanner ? '#334155' : 'rgba(255,255,255,0.82)' }}
+                style={{ color: meta.lightBanner ? meta.subTextHex : 'rgba(255,255,255,0.82)' }}
               >
                 ฝ่าย
               </div>
@@ -1280,7 +1289,7 @@ export function BadgePreview({
               </div>
               <div
                 className="font-display mt-[16px] text-[22px] font-bold tracking-[0.14em]"
-                style={{ color: meta.lightBanner ? '#334155' : 'rgba(255,255,255,0.78)' }}
+                style={{ color: meta.lightBanner ? meta.subTextHex : 'rgba(255,255,255,0.78)' }}
               >
                 {meta.subEN}
               </div>
@@ -1290,7 +1299,7 @@ export function BadgePreview({
             <div className="absolute inset-x-[84px] top-[538px] flex h-[438px] flex-col items-center justify-center">
               <div
                 className="font-thai text-[24px] font-medium tracking-[0.06em]"
-                style={{ color: meta.lightBanner ? '#334155' : 'rgba(255,255,255,0.75)' }}
+                style={{ color: meta.lightBanner ? meta.subTextHex : 'rgba(255,255,255,0.75)' }}
               >
                 ชื่อเล่น
               </div>
